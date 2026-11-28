@@ -26,8 +26,7 @@
       --pink: #f6a9c2;
       --sage: #b9c48a;
       --white: #ffffff;
-      --night: #141110;
-      --page: var(--cream);
+      --page: #faf3e4;
       --ease-out: cubic-bezier(.65, .05, 0, 1);
     }
 
@@ -53,11 +52,10 @@
     }
 
     body {
-      background-color: var(--page);
-      color: var(--ink);
+      background-color: #faf3e4 !important;
+      color: #141110 !important;
       font-family: 'Archivo', sans-serif;
       overflow-x: clip;
-      transition: background-color .7s var(--ease-out), color .7s var(--ease-out);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -88,12 +86,6 @@
     .char, .word {
       display: inline-block;
       will-change: transform, font-variation-settings;
-    }
-
-    /* Theme toggle for cravings section */
-    html[data-theme="dark"] {
-      --page: var(--night);
-      color: var(--cream);
     }
 
     /* ==========================================================================
@@ -706,15 +698,17 @@
       overflow: hidden;
       display: grid;
       grid-template-columns: 38fr 62fr;
-      gap: 2rem;
-      padding: 0 3rem 0 5rem;
+      gap: 2.5rem;
+      padding: 5.5rem 3.5rem 2rem 5rem;
       align-items: center;
+      box-sizing: border-box;
     }
     .canteens-left-col {
       display: flex;
       flex-direction: column;
-      gap: 1.8rem;
+      gap: 1.5rem;
       z-index: 10;
+      justify-content: center;
     }
     .canteens-left-col .eyebrow-s {
       max-width: 26rem;
@@ -772,15 +766,27 @@
     .canteen-card {
       position: absolute;
       aspect-ratio: 1.75;
-      width: min(80vh, 52vw);
+      width: min(68vh, 46vw);
+      max-width: 44rem;
       left: 50%;
-      top: calc(50% - 5vh);
+      top: 50%;
       translate: -50% -50%;
       transform-style: preserve-3d;
       will-change: transform, opacity;
       cursor: pointer;
       border-radius: 1.6rem;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    @media (min-width: 1200px) {
+      .canteens-sticky-stage {
+        padding: 5.5rem 4rem 2rem 5.5rem;
+        gap: 3rem;
+      }
+      .canteen-card {
+        width: min(66vh, 45vw);
+        max-width: 45rem;
+        top: 50%;
+      }
     }
     .canteen-card-frame {
       width: 100%;
@@ -921,7 +927,7 @@
     }
 
     /* ==========================================================================
-       8. MODAL DRAWER (MENU, CROWD CHECK-IN & VENDOR TOGGLE)
+       8. MODAL DRAWER (MENU & STUDENT CROWD CHECK-IN)
        ========================================================================== */
     .drawer-backdrop {
       position: fixed;
@@ -945,51 +951,58 @@
       background: var(--cream);
       border: 3px solid var(--ink);
       border-radius: 1.5rem;
-      max-width: 44rem;
-      width: 100%;
+      width: min(92vw, 48rem);
       max-height: 88vh;
       overflow-y: auto;
+      padding: 1.75rem 2rem;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
       transform: translateY(30px) scale(0.97);
       transition: transform .3s var(--ease-out);
       display: flex;
       flex-direction: column;
+      gap: 1.25rem;
+    }
+    @media (max-width: 600px) {
+      .drawer-modal {
+        padding: 1.25rem 1.1rem;
+        max-height: 90vh;
+      }
     }
     .drawer-backdrop.active .drawer-modal {
       transform: translateY(0) scale(1);
     }
-    .drawer-header {
-      padding: 1.4rem 1.6rem 1rem;
-      border-bottom: 2px solid rgba(20, 17, 16, 0.1);
+
+    /* Modal Top Area: Clean normal document flow, 3 distinct rows */
+    .modal-top-area {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    /* Row 1 (Title + Close Button) */
+    .modal-title-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 1rem;
+      width: 100%;
     }
-    .drawer-header-info h3 {
+    .drawer-title {
       font-family: 'Archivo', sans-serif;
       font-variation-settings: "wght" 800, "wdth" 72;
-      font-size: 2.2rem;
+      font-size: 2.1rem;
       text-transform: uppercase;
-      line-height: .9;
+      line-height: 0.95;
       color: var(--ink);
+      word-break: break-word;
+      margin: 0;
+      flex: 1;
     }
-    .drawer-meta-badges {
-      display: flex;
-      align-items: center;
-      gap: .6rem;
-      margin-top: .4rem;
-      flex-wrap: wrap;
-    }
-    .scout-badge {
-      background: var(--butter);
-      color: var(--ink);
-      padding: .25rem .65rem;
-      border-radius: 999px;
-      font-family: 'Archivo', sans-serif;
-      font-variation-settings: "wght" 700, "wdth" 72;
-      font-size: .85rem;
-      border: 1px solid var(--ink);
+    @media (max-width: 600px) {
+      .drawer-title {
+        font-size: 1.65rem;
+      }
     }
     .drawer-close-btn {
       background: none;
@@ -1005,35 +1018,68 @@
       font-weight: bold;
       color: var(--ink);
       transition: background-color .2s ease;
+      flex-shrink: 0;
     }
     .drawer-close-btn:hover {
       background: var(--tomato);
       color: var(--white);
     }
 
-    /* Tabs */
-    .drawer-tabs {
+    /* Row 2 (Status & Scout Points Row) */
+    .modal-badges-row {
       display: flex;
-      overflow-x: auto;
-      padding: .6rem 1.6rem;
-      gap: .5rem;
-      background: rgba(20, 17, 16, 0.03);
-      border-bottom: 1px solid rgba(20, 17, 16, 0.08);
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
     }
-    .drawer-tabs::-webkit-scrollbar { display: none; }
-    .drawer-tab-btn {
-      background: var(--white);
-      border: 1px solid rgba(20, 17, 16, 0.2);
+    .canteen-header-tag {
+      background: var(--ink);
+      color: var(--cream);
+      padding: .25rem .75rem;
       border-radius: 999px;
-      padding: .35rem .9rem;
       font-family: 'Archivo', sans-serif;
       font-variation-settings: "wght" 700, "wdth" 72;
-      font-size: .95rem;
+      font-size: .85rem;
+      border: 1px solid rgba(20, 17, 16, 0.2);
+    }
+    .scout-badge {
+      background: var(--butter);
+      color: var(--ink);
+      padding: .25rem .75rem;
+      border-radius: 999px;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .85rem;
+      border: 1px solid var(--ink);
+    }
+
+    /* Row 3 (Canteen Switcher Tabs) */
+    .drawer-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      width: 100%;
+      padding-bottom: 0.75rem;
+      border-bottom: 1.5px solid rgba(20, 17, 16, 0.15);
+    }
+    .drawer-tab-btn {
+      background: var(--white);
+      border: 1.5px solid rgba(20, 17, 16, 0.25);
+      border-radius: 999px;
+      padding: .4rem .95rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .92rem;
       text-transform: uppercase;
       white-space: nowrap;
       cursor: pointer;
       transition: all .2s ease;
+      color: var(--ink);
+    }
+    .drawer-tab-btn:hover {
+      background: #fdf5ea;
+      border-color: var(--tomato);
     }
     .drawer-tab-btn.active {
       background: var(--tomato);
@@ -1043,10 +1089,11 @@
 
     /* Body section */
     .drawer-body {
-      padding: 1.4rem 1.6rem;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 1.4rem;
+      gap: 1.35rem;
+      width: 100%;
     }
 
     /* 1-Tap Student Check-In Section */
@@ -1054,7 +1101,7 @@
       background: var(--white);
       border: 2px solid var(--ink);
       border-radius: 1.1rem;
-      padding: 1.1rem 1.3rem;
+      padding: 1.15rem 1.3rem;
     }
     .checkin-section-title {
       font-family: 'Archivo', sans-serif;
@@ -1072,38 +1119,176 @@
       color: #665c56;
       margin-bottom: .85rem;
     }
-    .checkin-btn-row {
+    .checkin-btn-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: .75rem;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .55rem;
+    }
+    @media (max-width: 700px) {
+      .checkin-btn-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .checkin-btn-grid button:nth-child(4),
+      .checkin-btn-grid button:nth-child(5) {
+        grid-column: span 1.5;
+      }
     }
     .btn-checkin {
       border: 2px solid var(--ink);
       border-radius: .85rem;
-      padding: .75rem .5rem;
+      padding: .7rem .4rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: .25rem;
+      gap: .2rem;
       cursor: pointer;
       transition: transform .15s ease, box-shadow .15s ease;
     }
     .btn-checkin:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
+    .btn-checkin.empty { background: var(--sage); }
     .btn-checkin.chill { background: var(--sage); }
     .btn-checkin.mod { background: var(--butter); }
-    .btn-checkin.packed { background: var(--pink); }
+    .btn-checkin.busy { background: var(--butter); }
+    .btn-checkin.packed { background: var(--pink); border-color: var(--tomato); }
+    .btn-checkin.active {
+      box-shadow: 0 0 0 3px var(--ink), 0 4px 12px rgba(0, 0, 0, 0.15);
+      transform: translateY(-2px);
+    }
     .btn-checkin strong {
       font-family: 'Archivo', sans-serif;
       font-variation-settings: "wght" 800, "wdth" 72;
-      font-size: 1.1rem;
+      font-size: 1.02rem;
       text-transform: uppercase;
     }
     .btn-checkin span {
-      font-size: .85rem;
+      font-size: .8rem;
       color: #3d3531;
+    }
+
+    /* Quick Context Tags */
+    .context-tags-group {
+      margin-top: .9rem;
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+    .context-tags-label {
+      font-family: 'Playfair', serif;
+      font-style: italic;
+      font-size: .9rem;
+      color: #665c56;
+    }
+    .context-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+    }
+    .context-chip {
+      background: rgba(20, 17, 16, 0.05);
+      border: 1px solid rgba(20, 17, 16, 0.18);
+      border-radius: 999px;
+      padding: .25rem .75rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 600, "wdth" 80;
+      font-size: .85rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all .2s ease;
+      user-select: none;
+    }
+    .context-chip:hover {
+      background: rgba(239, 74, 35, 0.1);
+      border-color: var(--tomato);
+    }
+    .context-chip.active {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+
+    /* Recent reports line */
+    .recent-reports-line {
+      margin-top: .85rem;
+      padding-top: .65rem;
+      border-top: 1px dashed rgba(20, 17, 16, 0.15);
+      font-family: 'Playfair', serif;
+      font-size: .88rem;
+      color: #554b45;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      flex-wrap: wrap;
+    }
+    .recent-reports-line strong {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      color: var(--ink);
+    }
+
+    /* Card context tag pill */
+    .canteen-tag-pill {
+      position: absolute;
+      top: 3.85rem;
+      left: 1.25rem;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .25rem .75rem;
+      border-radius: 999px;
+      background: rgba(20, 17, 16, 0.78);
+      backdrop-filter: blur(4px);
+      color: var(--cream);
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      border: 1px solid rgba(250, 243, 228, 0.25);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    @media (max-width: 600px) {
+      .canteen-tag-pill {
+        top: 3.2rem;
+        left: 1rem;
+        font-size: .7rem;
+        padding: .2rem .55rem;
+      }
+    }
+
+    /* Confirmation Toast */
+    .checkin-toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--cream);
+      border: 1.5px solid var(--tomato);
+      padding: .65rem 1.4rem;
+      border-radius: 999px;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .95rem;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .checkin-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .checkin-toast .toast-icon {
+      color: #10b981;
+      font-weight: 900;
     }
 
     /* Menu Items List */
@@ -1132,11 +1317,6 @@
       align-items: center;
       gap: 1rem;
       transition: border-color .2s ease;
-    }
-    .menu-item-row.sold-out {
-      opacity: 0.55;
-      background: #f0eae1;
-      text-decoration: line-through;
     }
     .item-left {
       display: flex;
@@ -1191,79 +1371,6 @@
       border: 1px solid #fde68a;
     }
 
-    /* Vendor Toggle Control */
-    .drawer-footer {
-      padding: 1.2rem 1.6rem;
-      background: rgba(20, 17, 16, 0.05);
-      border-top: 2px solid rgba(20, 17, 16, 0.1);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: .8rem;
-    }
-    .vendor-toggle-wrap {
-      display: flex;
-      align-items: center;
-      gap: .65rem;
-    }
-    .vendor-switch {
-      position: relative;
-      width: 3.2rem;
-      height: 1.8rem;
-      background: #cbd5e1;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background-color .2s ease;
-      border: 2px solid var(--ink);
-    }
-    .vendor-switch.on {
-      background: var(--tomato);
-    }
-    .vendor-switch-handle {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 1.25rem;
-      height: 1.25rem;
-      background: var(--white);
-      border-radius: 50%;
-      transition: transform .2s ease;
-    }
-    .vendor-switch.on .vendor-switch-handle {
-      transform: translateX(1.35rem);
-    }
-    .vendor-actions {
-      display: none;
-      align-items: center;
-      gap: .6rem;
-    }
-    .vendor-actions.active {
-      display: flex;
-    }
-    .btn-rush-hour {
-      background: var(--tomato);
-      color: var(--white);
-      border: 1.5px solid var(--ink);
-      border-radius: 999px;
-      padding: .4rem .9rem;
-      font-family: 'Archivo', sans-serif;
-      font-variation-settings: "wght" 700, "wdth" 72;
-      font-size: .85rem;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .btn-sold-toggle {
-      background: var(--white);
-      border: 1px solid var(--ink);
-      border-radius: .4rem;
-      padding: .2rem .5rem;
-      font-size: .75rem;
-      font-family: 'Archivo', sans-serif;
-      font-variation-settings: "wght" 700, "wdth" 72;
-      cursor: pointer;
-    }
-
     /* ==========================================================================
        9. TALL "CAMPUS CRAVINGS & CROWD PULSE" (#cravings)
        ========================================================================== */
@@ -1271,8 +1378,8 @@
       position: relative;
       height: 340vh;
       width: 100%;
-      background: var(--page);
-      transition: background-color .7s var(--ease-out);
+      background: var(--cream);
+      color: var(--ink);
     }
     .cravings-sticky-header {
       position: sticky;
@@ -1320,11 +1427,11 @@
       max-width: 60rem;
     }
     .cravings-text-wrap .eyebrow-m {
-      color: #9c9288;
+      color: #554a44;
     }
     .cravings-text-wrap .body-p {
       max-width: 26rem;
-      color: #c7bdb4;
+      color: #443a34;
     }
 
     /* 12 Parallax Cards */
@@ -1342,12 +1449,12 @@
       aspect-ratio: 4/5;
       border-radius: 1.25rem;
       overflow: visible;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 16px 36px rgba(20, 17, 16, 0.15);
       pointer-events: auto;
       cursor: grab;
       will-change: transform;
-      background: #1e1b19;
-      border: 3px solid rgba(250, 243, 228, 0.15);
+      background: #ffffff;
+      border: 3px solid var(--ink);
     }
     .craving-card-inner {
       width: 100%;
@@ -1374,7 +1481,7 @@
       z-index: 3;
       -webkit-text-stroke: .32rem var(--cream);
       paint-order: stroke fill;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 4px 10px rgba(20, 17, 16, 0.25));
     }
 
     /* Cream caption tags */
@@ -1382,8 +1489,8 @@
       position: absolute;
       bottom: .7rem;
       left: .7rem;
-      background: var(--cream);
-      color: var(--ink);
+      background: var(--ink);
+      color: var(--cream);
       font-family: 'Archivo', sans-serif;
       font-variation-settings: "wght" 700, "wdth" 72;
       text-transform: uppercase;
@@ -1409,7 +1516,358 @@
     }
 
     /* ==========================================================================
-       10. REDUCED MOTION SAFEGUARDS
+       10. EDITORIAL FOOTER (WARM CREAM PALETTE)
+       ========================================================================== */
+    .editorial-footer {
+      width: 100%;
+      background: var(--cream);
+      color: var(--ink);
+      border-top: 2px solid rgba(20, 17, 16, 0.15);
+      padding: 4.5rem 5rem 2.5rem;
+      position: relative;
+      z-index: 10;
+    }
+    .footer-top-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1.2fr 1.5fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .footer-wordmark {
+      font-family: 'Yellowtail', cursive;
+      font-size: 3.2rem;
+      color: var(--tomato);
+      line-height: 1;
+      text-decoration: none;
+      display: inline-block;
+      transform: rotate(-4deg);
+      transform-origin: left center;
+      transition: transform .2s ease;
+      text-shadow: 0 2px 10px rgba(239, 74, 35, 0.15);
+    }
+    .footer-wordmark:hover {
+      transform: rotate(-1deg) scale(1.04);
+    }
+    .footer-tagline {
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 400, "wdth" 100, "opsz" 20;
+      font-size: 1.15rem;
+      line-height: 1.45;
+      color: #554a44;
+      max-width: 28rem;
+    }
+    .footer-live-status {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: .35rem .95rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .85rem;
+      text-transform: uppercase;
+      color: var(--ink);
+      width: fit-content;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .footer-heading {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      color: var(--tomato);
+      letter-spacing: .02em;
+      margin-bottom: .2rem;
+    }
+    .footer-nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+    .footer-link {
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 500, "wdth" 87.5, "opsz" 40;
+      font-size: 1.05rem;
+      color: #3d3531;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .footer-link:hover {
+      color: var(--tomato);
+    }
+    .footer-action-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 600, "wdth" 87.5, "opsz" 40;
+      font-size: 1.05rem;
+      color: var(--tomato);
+      cursor: pointer;
+      text-align: left;
+      transition: color .2s ease;
+    }
+    .footer-action-btn:hover {
+      color: var(--ink);
+    }
+    .footer-track-badge {
+      font-family: 'Playfair', serif;
+      font-size: 1.1rem;
+      color: #554a44;
+      line-height: 1.4;
+    }
+    .footer-track-badge strong {
+      color: var(--tomato);
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+    }
+    .footer-stats-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: .25rem;
+    }
+    .stat-pill {
+      background: var(--white);
+      border: 1.5px solid rgba(20, 17, 16, 0.2);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: .3rem .75rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .8rem;
+      text-transform: uppercase;
+    }
+    .footer-bottom-bar {
+      border-top: 1.5px solid rgba(20, 17, 16, 0.15);
+      margin-top: 3.5rem;
+      padding-top: 1.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-copy {
+      font-family: 'Playfair', serif;
+      font-size: .95rem;
+      color: #665c56;
+    }
+    .back-to-top-btn {
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: .45rem 1.15rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .9rem;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .back-to-top-btn:hover {
+      background: var(--tomato);
+      border-color: var(--tomato);
+      color: var(--white);
+    }
+    @media (max-width: 991px) {
+      .editorial-footer {
+        padding: 3.5rem 2.5rem 2rem;
+      }
+      .footer-top-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+    }
+    @media (max-width: 600px) {
+      .editorial-footer {
+        padding: 3rem 1.5rem 2rem;
+      }
+      .footer-wordmark {
+        font-size: 2.6rem;
+      }
+      .footer-tagline {
+        font-size: 1rem;
+      }
+    }
+
+    /* ==========================================================================
+       11. CHECK-IN BROADCAST & LIVE FEED STYLING
+       ========================================================================== */
+    .checkin-step-box {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+      margin-top: .85rem;
+    }
+    .checkin-step-label {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .92rem;
+      text-transform: uppercase;
+      color: var(--ink);
+      letter-spacing: .01em;
+    }
+    .condition-chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+    }
+    .condition-chip {
+      background: var(--white);
+      border: 1.5px solid rgba(20, 17, 16, 0.2);
+      border-radius: 999px;
+      padding: .35rem .85rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 600, "wdth" 80;
+      font-size: .88rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all .2s ease;
+      user-select: none;
+    }
+    .condition-chip:hover {
+      background: #fdf5ea;
+      border-color: var(--tomato);
+    }
+    .condition-chip.active {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+      box-shadow: 0 2px 8px rgba(20, 17, 16, 0.2);
+    }
+    .checkin-tip-input {
+      width: 100%;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: .75rem;
+      padding: .65rem .95rem;
+      font-family: 'Playfair', serif;
+      font-size: .95rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .2s ease;
+    }
+    .checkin-tip-input:focus {
+      border-color: var(--tomato);
+      box-shadow: 0 0 0 3px rgba(239, 74, 35, 0.15);
+    }
+    .broadcast-btn {
+      width: 100%;
+      background: var(--tomato);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: .75rem 1.25rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(239, 74, 35, 0.35);
+      transition: transform .15s ease, background-color .15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-top: .4rem;
+    }
+    .broadcast-btn:hover {
+      background: #d83c16;
+      transform: translateY(-2px);
+    }
+    .broadcast-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Live Student Feed Box */
+    .live-feed-box {
+      background: #fbf5eb;
+      border: 1.5px solid rgba(20, 17, 16, 0.18);
+      border-radius: .95rem;
+      padding: .85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+      margin-top: .5rem;
+    }
+    .live-feed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: .4rem;
+      border-bottom: 1px solid rgba(20, 17, 16, 0.1);
+    }
+    .live-feed-title {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .85rem;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .live-feed-badge {
+      background: #10b981;
+      color: var(--white);
+      border-radius: 999px;
+      padding: .15rem .5rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .7rem;
+      text-transform: uppercase;
+    }
+    .feed-entry {
+      font-family: 'Playfair', serif;
+      font-size: .88rem;
+      color: #443a34;
+      line-height: 1.35;
+      padding: .35rem 0;
+      border-bottom: 1px dashed rgba(20, 17, 16, 0.1);
+    }
+    .feed-entry:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .feed-entry-meta {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      flex-wrap: wrap;
+    }
+    .feed-time {
+      color: #8c7f76;
+      font-size: .8rem;
+    }
+    .feed-crowd {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      color: var(--ink);
+    }
+    .feed-tags {
+      background: rgba(20, 17, 16, 0.08);
+      padding: .1rem .45rem;
+      border-radius: .25rem;
+      font-family: 'Archivo', sans-serif;
+      font-size: .75rem;
+      font-variation-settings: "wght" 600, "wdth" 75;
+      color: var(--ink);
+    }
+    .feed-tip {
+      font-style: italic;
+      color: #6a5e56;
+      margin-top: .2rem;
+    }
+
+    /* ==========================================================================
+       11. REDUCED MOTION SAFEGUARDS
        ========================================================================== */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1470,7 +1928,7 @@
 
     <button type="button" class="nav-right-btn" id="open-drawer-btn" aria-haspopup="dialog">
       <span class="status-dot" aria-hidden="true"></span>
-      <span>Live Check-In / Vendor</span>
+      <span>Live Crowd Check-In</span>
     </button>
   </header>
 
@@ -1655,9 +2113,10 @@
             <div class="canteen-card frame-tomato" data-canteen-id="1" data-cursor-marquee-text="Menu + Live Wait &rarr;">
               <div class="canteen-card-frame">
                 <div class="canteen-card-inner">
-                  <div class="crop" data-crop="work1:0"></div>
+                  <img src="./assets/food-court.png" alt="Main Food Court" style="width:100%; height:100%; object-fit:cover; display:block;">
                   <div class="canteen-card-gradient"></div>
                   <div class="canteen-crowd-pill packed" data-card-badge="1">&bull; PACKED &bull; 24 MIN WAIT &bull; JUST NOW</div>
+                  <div class="canteen-tag-pill" data-card-tag="1">&#9889; Long Billing Line</div>
                   <div class="canteen-menu-chip" data-card-chip="1">Veg Thali &#8377;70 &bull; Paneer Roll &#8377;65</div>
                   <h3 class="canteen-name-title">MAIN FOOD COURT</h3>
                 </div>
@@ -1668,9 +2127,10 @@
             <div class="canteen-card frame-sage" data-canteen-id="2" data-cursor-marquee-text="Menu + Live Wait &rarr;">
               <div class="canteen-card-frame">
                 <div class="canteen-card-inner">
-                  <div class="crop" data-crop="work1:1"></div>
+                  <img src="./assets/maggi-hub.png" alt="Nescafé &amp; Maggi Hub" style="width:100%; height:100%; object-fit:cover; display:block;">
                   <div class="canteen-card-gradient"></div>
                   <div class="canteen-crowd-pill chill" data-card-badge="2">&bull; CHILL &bull; 3 MIN WAIT &bull; 1M AGO</div>
+                  <div class="canteen-tag-pill" data-card-tag="2">&#9889; Fast Counter</div>
                   <div class="canteen-menu-chip" data-card-chip="2">Double Masala Maggi &#8377;45 &bull; Iced Mocha &#8377;60</div>
                   <h3 class="canteen-name-title">NESCAF&Eacute; &amp; MAGGI HUB</h3>
                 </div>
@@ -1681,9 +2141,10 @@
             <div class="canteen-card frame-butter" data-canteen-id="3" data-cursor-marquee-text="Menu + Live Wait &rarr;">
               <div class="canteen-card-frame">
                 <div class="canteen-card-inner">
-                  <div class="crop" data-crop="work1:2"></div>
+                  <img src="./assets/bakery.png" alt="Bakery &amp; Patisserie" style="width:100%; height:100%; object-fit:cover; display:block;">
                   <div class="canteen-card-gradient"></div>
                   <div class="canteen-crowd-pill chill" data-card-badge="3">&bull; CHILL &bull; 5 MIN WAIT &bull; 2M AGO</div>
+                  <div class="canteen-tag-pill" data-card-tag="3">&#9889; Fresh Batch Out</div>
                   <div class="canteen-menu-chip" data-card-chip="3">Butter Croissant &#8377;55 &bull; Paneer Puff &#8377;35</div>
                   <h3 class="canteen-name-title">BAKERY &amp; PATISSERIE</h3>
                 </div>
@@ -1694,9 +2155,10 @@
             <div class="canteen-card frame-sky" data-canteen-id="4" data-cursor-marquee-text="Menu + Live Wait &rarr;">
               <div class="canteen-card-frame">
                 <div class="canteen-card-inner">
-                  <div class="crop" data-crop="work1:3"></div>
+                  <img src="./assets/south-express.png" alt="South Express Corner" style="width:100%; height:100%; object-fit:cover; display:block;">
                   <div class="canteen-card-gradient"></div>
                   <div class="canteen-crowd-pill moderate" data-card-badge="4">&bull; MODERATE &bull; 11 MIN WAIT &bull; 3M AGO</div>
+                  <div class="canteen-tag-pill" data-card-tag="4">&#9889; Seating Available</div>
                   <div class="canteen-menu-chip" data-card-chip="4">Masala Dosa &#8377;50 &bull; Idli Sambar &#8377;35</div>
                   <h3 class="canteen-name-title">SOUTH EXPRESS CORNER</h3>
                 </div>
@@ -1707,9 +2169,10 @@
             <div class="canteen-card frame-pink" data-canteen-id="5" data-cursor-marquee-text="Menu + Live Wait &rarr;">
               <div class="canteen-card-frame">
                 <div class="canteen-card-inner">
-                  <div class="crop" data-crop="work2:0"></div>
+                  <img src="./assets/night-mess.png" alt="Night Mess &amp; Tandoor" style="width:100%; height:100%; object-fit:cover; display:block;">
                   <div class="canteen-card-gradient"></div>
                   <div class="canteen-crowd-pill moderate" data-card-badge="5">&bull; MODERATE &bull; 14 MIN WAIT &bull; 4M AGO</div>
+                  <div class="canteen-tag-pill" data-card-tag="5">&#9889; Items Running Low</div>
                   <div class="canteen-menu-chip" data-card-chip="5">Chilli Paneer Bowl &#8377;85 &bull; Garlic Naan Combo &#8377;75</div>
                   <h3 class="canteen-name-title">NIGHT MESS &amp; TANDOOR</h3>
                 </div>
@@ -1749,44 +2212,49 @@
         </div>
 
         <div class="canteen-card-mobile frame-tomato" data-canteen-id="1">
-          <div class="crop" data-crop="work1:0"></div>
+          <img src="./assets/food-court.png" alt="Main Food Court" style="width:100%; height:100%; object-fit:cover; display:block;">
           <div class="canteen-card-gradient"></div>
           <div class="canteen-crowd-pill packed" data-card-badge="1">&bull; PACKED &bull; 24M</div>
+          <div class="canteen-tag-pill" data-card-tag="1">&#9889; Long Billing Line</div>
           <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">MAIN FOOD COURT</h3>
         </div>
 
         <div class="canteen-card-mobile frame-sage" data-canteen-id="2">
-          <div class="crop" data-crop="work1:1"></div>
+          <img src="./assets/maggi-hub.png" alt="Nescafé &amp; Maggi Hub" style="width:100%; height:100%; object-fit:cover; display:block;">
           <div class="canteen-card-gradient"></div>
           <div class="canteen-crowd-pill chill" data-card-badge="2">&bull; CHILL &bull; 3M</div>
+          <div class="canteen-tag-pill" data-card-tag="2">&#9889; Fast Counter</div>
           <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">NESCAF&Eacute; &amp; MAGGI</h3>
         </div>
 
         <div class="canteen-card-mobile frame-butter" data-canteen-id="3">
-          <div class="crop" data-crop="work1:2"></div>
+          <img src="./assets/bakery.png" alt="Bakery &amp; Patisserie" style="width:100%; height:100%; object-fit:cover; display:block;">
           <div class="canteen-card-gradient"></div>
           <div class="canteen-crowd-pill chill" data-card-badge="3">&bull; CHILL &bull; 5M</div>
+          <div class="canteen-tag-pill" data-card-tag="3">&#9889; Fresh Batch Out</div>
           <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">BAKERY &amp; PATISSERIE</h3>
         </div>
 
         <div class="canteen-card-mobile frame-sky" data-canteen-id="4">
-          <div class="crop" data-crop="work1:3"></div>
+          <img src="./assets/south-express.png" alt="South Express Corner" style="width:100%; height:100%; object-fit:cover; display:block;">
           <div class="canteen-card-gradient"></div>
           <div class="canteen-crowd-pill moderate" data-card-badge="4">&bull; MODERATE &bull; 11M</div>
+          <div class="canteen-tag-pill" data-card-tag="4">&#9889; Seating Available</div>
           <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">SOUTH EXPRESS</h3>
         </div>
 
         <div class="canteen-card-mobile frame-pink" data-canteen-id="5">
-          <div class="crop" data-crop="work2:0"></div>
+          <img src="./assets/night-mess.png" alt="Night Mess &amp; Tandoor" style="width:100%; height:100%; object-fit:cover; display:block;">
           <div class="canteen-card-gradient"></div>
           <div class="canteen-crowd-pill moderate" data-card-badge="5">&bull; MODERATE &bull; 14M</div>
+          <div class="canteen-tag-pill" data-card-tag="5">&#9889; Items Running Low</div>
           <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">NIGHT MESS &amp; TANDOOR</h3>
         </div>
       </div>
     </section>
 
     <!-- 6. Tall "Campus Cravings & Crowd Pulse" (#cravings) -->
-    <section id="cravings" data-page-theme="dark">
+    <section id="cravings">
       <!-- Sticky Centred Headline -->
       <div class="cravings-sticky-header">
         <div class="stamp-sticker-wrap">
@@ -1906,54 +2374,148 @@
         </div>
       </div>
     </section>
-  </main>
 
-  <!-- 7. Interactive Canteen Menu, Check-In & Vendor Modal Drawer -->
-  <div class="drawer-backdrop" id="canteen-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-canteen-title">
-    <div class="drawer-modal">
-      <!-- Header -->
-      <div class="drawer-header">
-        <div class="drawer-header-info">
-          <h3 id="drawer-canteen-title">MAIN FOOD COURT</h3>
-          <div class="drawer-meta-badges">
-            <span class="canteen-crowd-pill packed" id="drawer-crowd-badge">&bull; PACKED &bull; 24 MIN WAIT</span>
-            <span class="scout-badge" id="scout-badge">&#9733; <span id="scout-pts-num">50</span> Campus Scout Pts</span>
+    <!-- 7. Editorial Footer -->
+    <footer class="editorial-footer">
+      <div class="footer-top-grid">
+        <!-- Col 1: Brand -->
+        <div class="footer-col brand-col">
+          <a href="#top" class="footer-wordmark">LocalEats</a>
+          <p class="footer-tagline">Crowdsourced canteen wait times &amp; honest campus menus&mdash;built so you never waste a 15-minute lecture break.</p>
+          <div class="footer-live-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>5 Campus Kitchens Live</span>
           </div>
         </div>
-        <button type="button" class="drawer-close-btn" id="drawer-close-btn" aria-label="Close dialog">&times;</button>
+
+        <!-- Col 2: Quick Jump Links -->
+        <div class="footer-col links-col">
+          <h4 class="footer-heading">Quick Navigation</h4>
+          <ul class="footer-nav-list">
+            <li><a href="#top" class="footer-link">Top of Page (#top)</a></li>
+            <li><a href="#canteens" class="footer-link">Live Canteens (#canteens)</a></li>
+            <li><a href="#cravings" class="footer-link">Campus Cravings (#cravings)</a></li>
+            <li><button type="button" class="footer-action-btn" id="footer-checkin-btn">Submit Crowd Check-In &rarr;</button></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Track & Campus Info -->
+        <div class="footer-col info-col">
+          <h4 class="footer-heading">Campus Pulse Engine</h4>
+          <p class="footer-track-badge">Built for <strong>{ 05 } #Local_Eats</strong> (2026 Track)</p>
+          <div class="footer-stats-chips">
+            <span class="stat-pill">5 Kitchens</span>
+            <span class="stat-pill">Recency-Weighted Pulse</span>
+            <span class="stat-pill">Zero Hardware</span>
+          </div>
+        </div>
       </div>
 
-      <!-- Canteen Switcher Tabs -->
-      <div class="drawer-tabs" role="tablist">
-        <button type="button" class="drawer-tab-btn active" data-tab-canteen="1">Food Court</button>
-        <button type="button" class="drawer-tab-btn" data-tab-canteen="2">Nescaf&eacute;</button>
-        <button type="button" class="drawer-tab-btn" data-tab-canteen="3">Bakery</button>
-        <button type="button" class="drawer-tab-btn" data-tab-canteen="4">South Corner</button>
-        <button type="button" class="drawer-tab-btn" data-tab-canteen="5">Night Mess</button>
+      <div class="footer-bottom-bar">
+        <p class="footer-copy">&copy; 2026 LocalEats &bull; Campus Crowd Pulse</p>
+        <button type="button" class="back-to-top-btn" id="back-to-top-btn">
+          <span>Back to Top &uarr;</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 8. Interactive Canteen Menu & Student Crowd Check-In Modal Drawer -->
+  <div class="drawer-backdrop" id="canteen-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-canteen-title">
+    <div class="drawer-modal">
+      <!-- Modal Top Area: Clean normal document flow, 3 distinct rows -->
+      <div class="modal-top-area">
+        <!-- Row 1: Title + Close Button -->
+        <div class="modal-title-row">
+          <h2 id="drawer-canteen-title" class="drawer-title">MAIN FOOD COURT</h2>
+          <button type="button" class="drawer-close-btn" id="drawer-close-btn" aria-label="Close dialog">&times;</button>
+        </div>
+
+        <!-- Row 2: Status & Scout Points Row -->
+        <div class="modal-badges-row">
+          <span class="canteen-crowd-pill packed" id="drawer-crowd-badge">&bull; PACKED &bull; 24 MIN WAIT</span>
+          <span class="canteen-header-tag" id="drawer-header-tag">&bull; Long Billing Line</span>
+          <span class="scout-badge" id="scout-badge">&#9733; <span id="scout-pts-num">50</span> Campus Scout Pts</span>
+        </div>
+
+        <!-- Row 3: Canteen Switcher Tabs -->
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="drawer-tab-btn active" data-tab-canteen="1">FOOD COURT</button>
+          <button type="button" class="drawer-tab-btn" data-tab-canteen="2">NESCAF&Eacute;</button>
+          <button type="button" class="drawer-tab-btn" data-tab-canteen="3">BAKERY</button>
+          <button type="button" class="drawer-tab-btn" data-tab-canteen="4">SOUTH CORNER</button>
+          <button type="button" class="drawer-tab-btn" data-tab-canteen="5">NIGHT MESS</button>
+        </div>
       </div>
 
       <!-- Drawer Content Body -->
       <div class="drawer-body">
-        <!-- 1-Tap Student Check-In Section -->
+        <!-- Upgraded 3-Step Student Crowd Check-In Section -->
         <div class="checkin-section">
           <div class="checkin-section-title">
-            <span>1-Tap Student Crowd Check-In</span>
+            <span>Live Crowd Pulse &amp; Scout Check-In</span>
             <span style="font-size: .85rem; color: var(--tomato); font-weight: 700;">+10 Scout Pts</span>
           </div>
-          <p class="checkin-subtitle">Are you at this counter right now? Tap to update the live estimate for everyone:</p>
-          <div class="checkin-btn-row">
-            <button type="button" class="btn-checkin chill" data-report-wait="3">
-              <strong>Chill</strong>
-              <span>~3 mins</span>
+          <p class="checkin-subtitle">Help other campus students beat the lunch rush by reporting live counter conditions:</p>
+
+          <!-- Step 1: Wait & Density Selection -->
+          <div class="checkin-step-box">
+            <span class="checkin-step-label">Step 1 &bull; Select Current Wait &amp; Crowd Density</span>
+            <div class="checkin-btn-grid" id="drawer-wait-buttons">
+              <button type="button" class="btn-checkin empty" data-report-wait="1" data-crowd-label="Empty">
+                <strong>EMPTY</strong>
+                <span>~1 min</span>
+              </button>
+              <button type="button" class="btn-checkin chill" data-report-wait="4" data-crowd-label="Chill">
+                <strong>CHILL</strong>
+                <span>~4 mins</span>
+              </button>
+              <button type="button" class="btn-checkin mod active" data-report-wait="12" data-crowd-label="Moderate">
+                <strong>MODERATE</strong>
+                <span>~12 mins</span>
+              </button>
+              <button type="button" class="btn-checkin busy" data-report-wait="18" data-crowd-label="Busy">
+                <strong>BUSY</strong>
+                <span>~18 mins</span>
+              </button>
+              <button type="button" class="btn-checkin packed" data-report-wait="25" data-crowd-label="Packed">
+                <strong>PACKED</strong>
+                <span>~25+ mins</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Multi-select condition tags -->
+          <div class="checkin-step-box">
+            <span class="checkin-step-label">Step 2 &bull; Help other students &mdash; What's the cafeteria scene right now?</span>
+            <div class="condition-chips-grid" id="condition-chips-grid">
+              <button type="button" class="condition-chip" data-condition-tag="Plenty of Seats">Plenty of Seats</button>
+              <button type="button" class="condition-chip" data-condition-tag="Standing Room Only">Standing Room Only</button>
+              <button type="button" class="condition-chip" data-condition-tag="Fast Counter Moving">Fast Counter Moving</button>
+              <button type="button" class="condition-chip" data-condition-tag="Long Billing Queue">Long Billing Queue</button>
+              <button type="button" class="condition-chip" data-condition-tag="Fresh Batch Just Out">Fresh Batch Just Out</button>
+              <button type="button" class="condition-chip" data-condition-tag="Popular Items Low">Popular Items Low</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Optional live tip input + broadcast button -->
+          <div class="checkin-step-box">
+            <span class="checkin-step-label">Step 3 &bull; Optional Live Tip for Fellow Students (Max 60 chars)</span>
+            <input type="text" id="checkin-live-tip" class="checkin-tip-input" placeholder="e.g. Cold coffee counter has zero queue right now..." maxlength="60" />
+            <button type="button" id="broadcast-checkin-btn" class="broadcast-btn">
+              <span>&#9889; Share Live Crowd Update (+10 Pts)</span>
             </button>
-            <button type="button" class="btn-checkin mod" data-report-wait="12">
-              <strong>Moderate</strong>
-              <span>~12 mins</span>
-            </button>
-            <button type="button" class="btn-checkin packed" data-report-wait="25">
-              <strong>Packed</strong>
-              <span>~25 mins</span>
-            </button>
+          </div>
+
+          <!-- Live Student Feed Box -->
+          <div class="live-feed-box">
+            <div class="live-feed-header">
+              <span class="live-feed-title">Live Student Broadcast Feed</span>
+              <span class="live-feed-badge">Real-Time Pulse</span>
+            </div>
+            <div class="live-feed-list" id="drawer-live-feed">
+              <!-- Dynamically populated -->
+            </div>
           </div>
         </div>
 
@@ -1968,22 +2530,13 @@
           </div>
         </div>
       </div>
-
-      <!-- Footer & Vendor Demo Controls -->
-      <div class="drawer-footer">
-        <div class="vendor-toggle-wrap">
-          <div class="vendor-switch" id="vendor-switch" role="switch" aria-checked="false" title="Toggle vendor live demo controls">
-            <div class="vendor-switch-handle"></div>
-          </div>
-          <span style="font-family: 'Archivo'; font-variation-settings: 'wght' 700, 'wdth' 72; font-size: .95rem; text-transform: uppercase;">Vendor Mode</span>
-        </div>
-
-        <div class="vendor-actions" id="vendor-actions">
-          <button type="button" class="btn-rush-hour" id="vendor-rush-btn">&#9889; Rush Hour (+15m)</button>
-          <span style="font-size: .85rem; font-style: italic; color: #555;">(Click items to toggle Sold Out)</span>
-        </div>
-      </div>
     </div>
+  </div>
+
+  <!-- Confirmation Toast -->
+  <div id="checkin-toast" class="checkin-toast" aria-live="polite">
+    <span class="toast-icon">&#10003;</span>
+    <span id="toast-msg">Crowd report recorded! +10 Campus Scout Pts</span>
   </div>
 
   <!-- ==========================================================================
@@ -2124,80 +2677,101 @@
           id: 1,
           name: 'MAIN FOOD COURT',
           frame: 'tomato',
-          crop: 'work1:0',
           wait: 24,
           statusText: 'Packed',
           lastUpdate: 'Just now',
+          lastTag: 'Long Billing Queue',
           chipText: 'Veg Thali \u20b970 \u2022 Paneer Roll \u20b965',
+          recentUpdates: [
+            { time: 'Just now', crowd: 'Packed (~25m)', tags: ['Long Billing Queue', 'Standing Room Only'], tip: 'Counter 3 moving slow today, billing line backed up.' },
+            { time: '4m ago', crowd: 'Packed (~24m)', tags: ['Long Billing Queue'], tip: 'Thali tokens taking around 15 mins to clear.' },
+            { time: '11m ago', crowd: 'Busy (~18m)', tags: ['Popular Items Low'], tip: 'Chole bhature running out quick!' }
+          ],
           menu: [
-            { id: 101, name: 'Veg Thali', price: 70, prepMins: 5, veg: true, soldOut: false },
-            { id: 102, name: 'Paneer Roll', price: 65, prepMins: 8, veg: true, soldOut: false },
-            { id: 103, name: 'Masala Chole', price: 55, prepMins: 4, veg: true, soldOut: false },
-            { id: 104, name: 'Fresh Lime Soda', price: 30, prepMins: 2, veg: true, soldOut: false }
+            { id: 101, name: 'Veg Thali', price: 70, prepMins: 5, veg: true },
+            { id: 102, name: 'Paneer Roll', price: 65, prepMins: 8, veg: true },
+            { id: 103, name: 'Masala Chole', price: 55, prepMins: 4, veg: true },
+            { id: 104, name: 'Fresh Lime Soda', price: 30, prepMins: 2, veg: true }
           ]
         },
         {
           id: 2,
           name: 'NESCAF\u00c9 & MAGGI HUB',
           frame: 'sage',
-          crop: 'work1:1',
           wait: 3,
           statusText: 'Chill',
           lastUpdate: '1m ago',
+          lastTag: 'Fast Counter Moving',
           chipText: 'Double Masala Maggi \u20b945 \u2022 Iced Mocha \u20b960',
+          recentUpdates: [
+            { time: '1m ago', crowd: 'Chill (~4m)', tags: ['Fast Counter Moving', 'Plenty of Seats'], tip: 'Cold coffee counter has zero queue right now!' },
+            { time: '6m ago', crowd: 'Chill (~3m)', tags: ['Fast Counter Moving'], tip: 'Maggi hot & ready under 4 minutes.' }
+          ],
           menu: [
-            { id: 201, name: 'Double Masala Maggi', price: 45, prepMins: 4, veg: true, soldOut: false },
-            { id: 202, name: 'Iced Mocha', price: 60, prepMins: 2, veg: true, soldOut: false },
-            { id: 203, name: 'Bun Maska', price: 30, prepMins: 1, veg: true, soldOut: false },
-            { id: 204, name: 'Cheese Corn Sandwich', price: 55, prepMins: 5, veg: true, soldOut: false }
+            { id: 201, name: 'Double Masala Maggi', price: 45, prepMins: 4, veg: true },
+            { id: 202, name: 'Iced Mocha', price: 60, prepMins: 2, veg: true },
+            { id: 203, name: 'Bun Maska', price: 30, prepMins: 1, veg: true },
+            { id: 204, name: 'Cheese Corn Sandwich', price: 55, prepMins: 5, veg: true }
           ]
         },
         {
           id: 3,
           name: 'BAKERY & PATISSERIE',
           frame: 'butter',
-          crop: 'work1:2',
           wait: 5,
           statusText: 'Chill',
           lastUpdate: '2m ago',
+          lastTag: 'Fresh Batch Just Out',
           chipText: 'Butter Croissant \u20b955 \u2022 Paneer Puff \u20b935',
+          recentUpdates: [
+            { time: '2m ago', crowd: 'Chill (~4m)', tags: ['Fresh Batch Just Out'], tip: 'Warm paneer puffs just came out of the oven!' },
+            { time: '8m ago', crowd: 'Chill (~5m)', tags: ['Plenty of Seats'], tip: 'Zero wait at bakery display counter.' }
+          ],
           menu: [
-            { id: 301, name: 'Butter Croissant', price: 55, prepMins: 1, veg: true, soldOut: false },
-            { id: 302, name: 'Paneer Puff', price: 35, prepMins: 1, veg: true, soldOut: false },
-            { id: 303, name: 'Chocolate Brownie', price: 65, prepMins: 1, veg: true, soldOut: false },
-            { id: 304, name: 'Cold Coffee', price: 50, prepMins: 2, veg: true, soldOut: false }
+            { id: 301, name: 'Butter Croissant', price: 55, prepMins: 1, veg: true },
+            { id: 302, name: 'Paneer Puff', price: 35, prepMins: 1, veg: true },
+            { id: 303, name: 'Chocolate Brownie', price: 65, prepMins: 1, veg: true },
+            { id: 304, name: 'Cold Coffee', price: 50, prepMins: 2, veg: true }
           ]
         },
         {
           id: 4,
           name: 'SOUTH EXPRESS CORNER',
           frame: 'sky',
-          crop: 'work1:3',
           wait: 11,
           statusText: 'Moderate',
           lastUpdate: '3m ago',
+          lastTag: 'Plenty of Seats',
           chipText: 'Masala Dosa \u20b950 \u2022 Idli Sambar \u20b935',
+          recentUpdates: [
+            { time: '3m ago', crowd: 'Moderate (~12m)', tags: ['Plenty of Seats'], tip: 'Filter coffee is steaming hot and tables are open.' },
+            { time: '9m ago', crowd: 'Moderate (~10m)', tags: ['Fast Counter Moving'], tip: 'Idli sambar served immediately at counter.' }
+          ],
           menu: [
-            { id: 401, name: 'Masala Dosa', price: 50, prepMins: 7, veg: true, soldOut: false },
-            { id: 402, name: 'Idli Sambar', price: 35, prepMins: 2, veg: true, soldOut: false },
-            { id: 403, name: 'Vada Pav', price: 25, prepMins: 2, veg: true, soldOut: false },
-            { id: 404, name: 'Filter Coffee', price: 25, prepMins: 2, veg: true, soldOut: false }
+            { id: 401, name: 'Masala Dosa', price: 50, prepMins: 7, veg: true },
+            { id: 402, name: 'Idli Sambar', price: 35, prepMins: 2, veg: true },
+            { id: 403, name: 'Vada Pav', price: 25, prepMins: 2, veg: true },
+            { id: 404, name: 'Filter Coffee', price: 25, prepMins: 2, veg: true }
           ]
         },
         {
           id: 5,
           name: 'NIGHT MESS & TANDOOR',
           frame: 'pink',
-          crop: 'work2:0',
           wait: 14,
           statusText: 'Moderate',
           lastUpdate: '4m ago',
+          lastTag: 'Popular Items Low',
           chipText: 'Chilli Paneer Bowl \u20b985 \u2022 Garlic Naan Combo \u20b975',
+          recentUpdates: [
+            { time: '4m ago', crowd: 'Moderate (~12m)', tags: ['Popular Items Low'], tip: 'Only a few naan dough batches left before evening rush.' },
+            { time: '12m ago', crowd: 'Moderate (~14m)', tags: ['Fast Counter Moving'], tip: 'Rice bowls getting plated quickly.' }
+          ],
           menu: [
-            { id: 501, name: 'Chilli Paneer Bowl', price: 85, prepMins: 10, veg: true, soldOut: false },
-            { id: 502, name: 'Garlic Naan Combo', price: 75, prepMins: 9, veg: true, soldOut: false },
-            { id: 503, name: 'Veg Biryani', price: 70, prepMins: 5, veg: true, soldOut: false },
-            { id: 504, name: 'Spiced Chaas', price: 25, prepMins: 1, veg: true, soldOut: false }
+            { id: 501, name: 'Chilli Paneer Bowl', price: 85, prepMins: 10, veg: true },
+            { id: 502, name: 'Garlic Naan Combo', price: 75, prepMins: 9, veg: true },
+            { id: 503, name: 'Veg Biryani', price: 70, prepMins: 5, veg: true },
+            { id: 504, name: 'Spiced Chaas', price: 25, prepMins: 1, veg: true }
           ]
         }
       ];
@@ -2205,8 +2779,12 @@
       // Load persisted state or defaults
       let canteensData = [];
       try {
-        const saved = localStorage.getItem('localeats_canteens');
-        canteensData = saved ? JSON.parse(saved) : INITIAL_CANTEENS;
+        const saved = localStorage.getItem('localeats_canteens_v3');
+        if (saved) {
+          canteensData = JSON.parse(saved);
+        } else {
+          canteensData = INITIAL_CANTEENS;
+        }
       } catch (e) {
         canteensData = INITIAL_CANTEENS;
       }
@@ -2220,18 +2798,22 @@
       let currentSelectedBreak = 15;
       let currentSelectedBudget = 80;
       let activeDrawerCanteenId = 1;
-      let vendorModeOn = false;
+      let selectedWaitMins = 12;
+      let selectedCrowdLabel = 'Moderate';
+      const selectedConditions = new Set();
 
       function persistCanteenData() {
         try {
-          localStorage.setItem('localeats_canteens', JSON.stringify(canteensData));
+          localStorage.setItem('localeats_canteens_v3', JSON.stringify(canteensData));
           localStorage.setItem('localeats_scout_pts', scoutPts.toString());
         } catch(e) {}
       }
 
       function getCrowdLevel(waitMins) {
+        if (waitMins <= 2) return { level: 'empty', label: 'EMPTY' };
         if (waitMins <= 6) return { level: 'chill', label: 'CHILL' };
-        if (waitMins <= 18) return { level: 'moderate', label: 'MODERATE' };
+        if (waitMins <= 14) return { level: 'moderate', label: 'MODERATE' };
+        if (waitMins <= 20) return { level: 'busy', label: 'BUSY' };
         return { level: 'packed', label: 'PACKED' };
       }
 
@@ -2246,6 +2828,12 @@
             badgeEl.className = `canteen-crowd-pill ${level}`;
             badgeEl.textContent = badgeText;
           }
+
+          // Desktop & mobile tag pill
+          const tagEls = document.querySelectorAll(`[data-card-tag="${canteen.id}"]`);
+          tagEls.forEach(tagEl => {
+            tagEl.textContent = `\u26a1 ${canteen.lastTag || 'Live Pulse'}`;
+          });
 
           // Desktop signature chip
           const chipEl = document.querySelector(`[data-card-chip="${canteen.id}"]`);
@@ -2270,7 +2858,6 @@
 
         canteensData.forEach(canteen => {
           canteen.menu.forEach(item => {
-            if (item.soldOut) return;
             const totalTime = canteen.wait + item.prepMins;
             if (totalTime <= breakMins && item.price <= maxBudget) {
               if (!bestCandidate || totalTime < bestCandidate.totalTime) {
@@ -2305,9 +2892,22 @@
       const drawerModal = document.getElementById('canteen-drawer');
       const drawerTitle = document.getElementById('drawer-canteen-title');
       const drawerCrowdBadge = document.getElementById('drawer-crowd-badge');
+      const drawerHeaderTag = document.getElementById('drawer-header-tag');
       const scoutPtsNum = document.getElementById('scout-pts-num');
       const drawerMenuList = document.getElementById('drawer-menu-list');
       const menuBreakStatus = document.getElementById('menu-break-status');
+
+      function showToast(msg) {
+        const toast = document.getElementById('checkin-toast');
+        const toastMsg = document.getElementById('toast-msg');
+        if (!toast) return;
+        if (toastMsg && msg) toastMsg.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2800);
+      }
 
       function renderDrawer(canteenId) {
         const canteen = canteensData.find(c => c.id === canteenId);
@@ -2319,6 +2919,10 @@
         drawerCrowdBadge.className = `canteen-crowd-pill ${level}`;
         drawerCrowdBadge.textContent = `\u2022 ${label} \u2022 ${canteen.wait} MIN WAIT`;
 
+        if (drawerHeaderTag) {
+          drawerHeaderTag.textContent = `\u2022 ${canteen.lastTag || 'Fast Counter Moving'}`;
+        }
+
         if (scoutPtsNum) scoutPtsNum.textContent = scoutPts;
         if (menuBreakStatus) menuBreakStatus.textContent = `Your break window: ${currentSelectedBreak} mins`;
 
@@ -2327,6 +2931,50 @@
           btn.classList.toggle('active', parseInt(btn.getAttribute('data-tab-canteen'), 10) === canteenId);
         });
 
+        // Set Step 1 wait button default to selectedWaitMins
+        document.querySelectorAll('.btn-checkin[data-report-wait]').forEach(btn => {
+          const waitVal = parseInt(btn.getAttribute('data-report-wait'), 10);
+          btn.classList.toggle('active', waitVal === selectedWaitMins);
+        });
+
+        // Sync condition chips with selectedConditions
+        document.querySelectorAll('.condition-chip').forEach(chip => {
+          const tag = chip.getAttribute('data-condition-tag');
+          chip.classList.toggle('active', selectedConditions.has(tag));
+        });
+
+        // Render Live Student Broadcast Feed (3 latest updates)
+        const feedList = document.getElementById('drawer-live-feed');
+        if (feedList) {
+          feedList.innerHTML = '';
+          const updates = canteen.recentUpdates || [];
+          if (updates.length === 0) {
+            feedList.innerHTML = `<div class="feed-entry" style="color: #8c7f76; font-style: italic;">No student check-ins yet today. Be the first scout!</div>`;
+          } else {
+            updates.slice(0, 3).forEach(up => {
+              const entry = document.createElement('div');
+              entry.className = 'feed-entry';
+
+              let tagsHtml = '';
+              if (up.tags && up.tags.length > 0) {
+                tagsHtml = up.tags.map(t => `<span class="feed-tags">${t}</span>`).join(' ');
+              }
+              const tipHtml = up.tip ? `<div class="feed-tip">"${up.tip}"</div>` : '';
+
+              entry.innerHTML = `
+                <div class="feed-entry-meta">
+                  <span class="feed-time">${up.time}</span>
+                  <span>&bull;</span>
+                  <span class="feed-crowd">${up.crowd}</span>
+                  ${tagsHtml ? `<span>&bull;</span> ${tagsHtml}` : ''}
+                </div>
+                ${tipHtml}
+              `;
+              feedList.appendChild(entry);
+            });
+          }
+        }
+
         // Populate menu items
         drawerMenuList.innerHTML = '';
         canteen.menu.forEach(item => {
@@ -2334,7 +2982,7 @@
           const fits = totalTime <= currentSelectedBreak;
 
           const row = document.createElement('div');
-          row.className = `menu-item-row ${item.soldOut ? 'sold-out' : ''}`;
+          row.className = 'menu-item-row';
           row.innerHTML = `
             <div class="item-left">
               <span class="veg-dot" title="${item.veg ? 'Vegetarian' : 'Non-Veg'}"></span>
@@ -2344,30 +2992,12 @@
               </div>
             </div>
             <div class="item-right">
-              ${vendorModeOn ? `<button type="button" class="btn-sold-toggle" data-toggle-sold="${item.id}">${item.soldOut ? 'Mark In Stock' : 'Mark Sold Out'}</button>` : ''}
               <span class="item-price">&#8377;${item.price}</span>
               <span class="fits-badge ${fits ? 'fit' : 'tight'}">${fits ? 'FITS BREAK' : 'TIGHT'}</span>
             </div>
           `;
           drawerMenuList.appendChild(row);
         });
-
-        // Re-attach sold out listeners
-        if (vendorModeOn) {
-          drawerMenuList.querySelectorAll('[data-toggle-sold]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              const itemId = parseInt(btn.getAttribute('data-toggle-sold'), 10);
-              const targetItem = canteen.menu.find(it => it.id === itemId);
-              if (targetItem) {
-                targetItem.soldOut = !targetItem.soldOut;
-                persistCanteenData();
-                renderDrawer(activeDrawerCanteenId);
-                computeQuickPick(currentSelectedBreak, currentSelectedBudget);
-              }
-            });
-          });
-        }
       }
 
       function openDrawer(canteenId) {
@@ -2381,24 +3011,51 @@
         document.body.style.overflow = '';
       }
 
-      /* Recency-weighted Student Crowd Check-In */
-      function handleStudentReport(reportedWait) {
+      /* Recency-weighted Student Crowd Broadcast Update */
+      function handleBroadcastCheckin() {
         const canteen = canteensData.find(c => c.id === activeDrawerCanteenId);
         if (!canteen) return;
 
-        // Formula: newWait = Math.round(currentWait * 0.45 + reportedWait * 0.55)
-        const newWait = Math.round(canteen.wait * 0.45 + reportedWait * 0.55);
+        // Recency formula: newWait = Math.round(canteen.wait * 0.45 + selectedWaitMins * 0.55)
+        const newWait = Math.round(canteen.wait * 0.45 + selectedWaitMins * 0.55);
         canteen.wait = Math.max(1, newWait);
         canteen.lastUpdate = 'Just now';
+
+        const tagsArr = Array.from(selectedConditions);
+        if (tagsArr.length > 0) {
+          canteen.lastTag = tagsArr[0];
+        }
+
+        const tipInput = document.getElementById('checkin-live-tip');
+        const tipText = tipInput ? tipInput.value.trim().slice(0, 60) : '';
+
+        const { label } = getCrowdLevel(selectedWaitMins);
+        const report = {
+          time: 'Just now',
+          crowd: `${label} (~${selectedWaitMins}m)`,
+          tags: tagsArr.length > 0 ? tagsArr : [canteen.lastTag || 'Counter Active'],
+          tip: tipText
+        };
+
+        if (!canteen.recentUpdates) canteen.recentUpdates = [];
+        canteen.recentUpdates.unshift(report);
+        if (canteen.recentUpdates.length > 6) canteen.recentUpdates.pop();
 
         // Award +10 scout points
         scoutPts += 10;
         persistCanteenData();
 
+        // Reset tip input and condition chips after submission
+        if (tipInput) tipInput.value = '';
+        selectedConditions.clear();
+
         // Update UI
         updateCardBadgesUI();
         renderDrawer(activeDrawerCanteenId);
         computeQuickPick(currentSelectedBreak, currentSelectedBudget);
+
+        // Toast feedback
+        showToast('✓ Live crowd update shared! +10 Campus Scout Pts');
 
         // Flash badge feedback
         if (scoutPtsNum) {
@@ -2977,22 +3634,9 @@
       }
 
       /* ------------------------------------------------------------------------
-         16. DARK THEME SWITCH & SCROLL REVEALS
+         16. SCROLL REVEALS
          ------------------------------------------------------------------------ */
       function initThemeSwitchAndReveals() {
-        const cravingsSection = document.getElementById('cravings');
-        if (cravingsSection && typeof ScrollTrigger !== 'undefined') {
-          ScrollTrigger.create({
-            trigger: cravingsSection,
-            start: 'top 55%',
-            end: 'bottom 45%',
-            onEnter: () => document.documentElement.setAttribute('data-theme', 'dark'),
-            onLeave: () => document.documentElement.removeAttribute('data-theme'),
-            onEnterBack: () => document.documentElement.setAttribute('data-theme', 'dark'),
-            onLeaveBack: () => document.documentElement.removeAttribute('data-theme')
-          });
-        }
-
         // Scroll reveals for groups
         document.querySelectorAll('[data-scroll-reveal-group]').forEach(grp => {
           const items = grp.children;
@@ -3128,40 +3772,54 @@
           });
         });
 
-        // 1-Tap Check-in Buttons
-        document.querySelectorAll('[data-report-wait]').forEach(btn => {
+        // Step 1: 1-Tap Check-in Buttons (5 Granular Levels)
+        document.querySelectorAll('.btn-checkin[data-report-wait]').forEach(btn => {
           btn.addEventListener('click', () => {
             const wait = parseInt(btn.getAttribute('data-report-wait'), 10);
-            handleStudentReport(wait);
+            const crowd = btn.getAttribute('data-crowd-label') || 'Moderate';
+            selectedWaitMins = wait;
+            selectedCrowdLabel = crowd;
+            document.querySelectorAll('.btn-checkin[data-report-wait]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
           });
         });
 
-        // Vendor Switch Mode
-        const vendorSwitch = document.getElementById('vendor-switch');
-        const vendorActions = document.getElementById('vendor-actions');
-        if (vendorSwitch) {
-          vendorSwitch.addEventListener('click', () => {
-            vendorModeOn = !vendorModeOn;
-            vendorSwitch.classList.toggle('on', vendorModeOn);
-            vendorSwitch.setAttribute('aria-checked', vendorModeOn.toString());
-            if (vendorActions) vendorActions.classList.toggle('active', vendorModeOn);
-            renderDrawer(activeDrawerCanteenId);
+        // Step 2: Condition Tag Chips (Multi-Select)
+        document.querySelectorAll('.condition-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const tag = chip.getAttribute('data-condition-tag');
+            if (selectedConditions.has(tag)) {
+              selectedConditions.delete(tag);
+              chip.classList.remove('active');
+            } else {
+              selectedConditions.add(tag);
+              chip.classList.add('active');
+            }
+          });
+        });
+
+        // Step 3: Broadcast Check-In CTA Button
+        const broadcastBtn = document.getElementById('broadcast-checkin-btn');
+        if (broadcastBtn) {
+          broadcastBtn.addEventListener('click', handleBroadcastCheckin);
+        }
+
+        // Editorial Footer buttons
+        const backToTopBtn = document.getElementById('back-to-top-btn');
+        if (backToTopBtn) {
+          backToTopBtn.addEventListener('click', () => {
+            if (lenis) {
+              lenis.scrollTo('#top', { duration: 0.9 });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           });
         }
 
-        // Vendor Rush Hour (+15m) Button
-        const rushBtn = document.getElementById('vendor-rush-btn');
-        if (rushBtn) {
-          rushBtn.addEventListener('click', () => {
-            const canteen = canteensData.find(c => c.id === activeDrawerCanteenId);
-            if (canteen) {
-              canteen.wait += 15;
-              canteen.lastUpdate = 'Rush hour reported';
-              persistCanteenData();
-              updateCardBadgesUI();
-              renderDrawer(activeDrawerCanteenId);
-              computeQuickPick(currentSelectedBreak, currentSelectedBudget);
-            }
+        const footerCheckinBtn = document.getElementById('footer-checkin-btn');
+        if (footerCheckinBtn) {
+          footerCheckinBtn.addEventListener('click', () => {
+            openDrawer(activeDrawerCanteenId);
           });
         }
       }
