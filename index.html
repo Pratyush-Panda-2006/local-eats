@@ -1,0 +1,3209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LocalEats — Live Campus Canteen &amp; Crowd Tracker</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:opsz,wdth,wght@5..1200,87.5..112.5,300..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Yellowtail&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Titan+One&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS, BASE RESET & FLUID REM SCALING
+       ========================================================================== */
+    :root {
+      --cream: #faf3e4;
+      --ink: #141110;
+      --tomato: #ef4a23;
+      --butter: #ffd46e;
+      --sky: #8fc6e8;
+      --pink: #f6a9c2;
+      --sage: #b9c48a;
+      --white: #ffffff;
+      --night: #141110;
+      --page: var(--cream);
+      --ease-out: cubic-bezier(.65, .05, 0, 1);
+    }
+
+    /* Fluid rem scaling */
+    html {
+      font-size: calc(100vw / 90);
+    }
+    @media (max-width: 991px) {
+      html {
+        font-size: calc(100vw / 60);
+      }
+    }
+    @media (max-width: 600px) {
+      html {
+        font-size: calc(100vw / 24.375);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--page);
+      color: var(--ink);
+      font-family: 'Archivo', sans-serif;
+      overflow-x: clip;
+      transition: background-color .7s var(--ease-out), color .7s var(--ease-out);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Lenis baseline */
+    html.lenis, html.lenis body {
+      height: auto;
+    }
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+
+    /* Visibility Guard */
+    html:not([data-page-ready]) main {
+      visibility: hidden;
+    }
+    html:not([data-page-ready]) [data-text-reveal],
+    html:not([data-page-ready]) [data-scroll-reveal] {
+      visibility: hidden;
+    }
+
+    .line {
+      padding-bottom: .06em;
+      margin-bottom: -.06em;
+      overflow: hidden;
+      display: block;
+    }
+    .char, .word {
+      display: inline-block;
+      will-change: transform, font-variation-settings;
+    }
+
+    /* Theme toggle for cravings section */
+    html[data-theme="dark"] {
+      --page: var(--night);
+      color: var(--cream);
+    }
+
+    /* ==========================================================================
+       2. TYPOGRAPHY SYSTEM
+       ========================================================================== */
+    .hero-headline {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: 9rem;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 0.8em;
+      text-align: center;
+      color: var(--ink);
+    }
+    .section-headline {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: 8rem;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 0.8em;
+    }
+    .cravings-headline {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: 7rem;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 0.82em;
+    }
+    .alt-word {
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 300, "wdth" 87.5, "opsz" 120;
+      letter-spacing: -0.035em;
+      text-transform: none;
+      font-style: italic;
+    }
+    .eyebrow-m {
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 500, "wdth" 87.5, "opsz" 40;
+      font-size: 2.5rem;
+      letter-spacing: -0.03em;
+      line-height: 1em;
+    }
+    .eyebrow-s {
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 500, "wdth" 87.5, "opsz" 40;
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+      line-height: 1.15em;
+    }
+    .body-p {
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 400, "wdth" 100, "opsz" 20;
+      font-size: 1.25rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    @media (max-width: 991px) {
+      .hero-headline { font-size: 6.4rem; }
+      .section-headline { font-size: 6rem; }
+      .cravings-headline { font-size: 5.5rem; }
+      .eyebrow-m { font-size: 2.2rem; }
+      .eyebrow-s { font-size: 1.75rem; }
+    }
+    @media (max-width: 600px) {
+      .hero-headline { font-size: 4rem; }
+      .section-headline { font-size: 4.2rem; }
+      .cravings-headline { font-size: 4.2rem; }
+      .eyebrow-m { font-size: 1.75rem; }
+      .eyebrow-s { font-size: 1.5rem; }
+    }
+
+    /* ==========================================================================
+       3. SPRITE-SHEET CROPPING SYSTEM
+       ========================================================================== */
+    .crop {
+      container-type: size;
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #e8ded0;
+    }
+    .crop .cell {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+      aspect-ratio: var(--ar, 1.777);
+      width: max(100cqw, calc(100cqh * var(--ar, 1.777)));
+      height: max(calc(100cqw / var(--ar, 1.777)), 100cqh);
+      overflow: hidden;
+    }
+    .crop .cell img {
+      position: absolute;
+      max-width: none;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       4. LOAD WIPE OVERLAY & CURSOR MARQUEE PILL
+       ========================================================================== */
+    #wipe-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1000;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #wipe-overlay svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #cursor-marquee {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+    #cursor-marquee .marquee-box {
+      width: 10.5rem;
+      background: var(--butter);
+      color: var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      transform: scale(0);
+      transform-origin: center center;
+      transition: transform .4s var(--ease-out);
+      border: 1.5px solid var(--ink);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+    }
+    html[data-cursor-marquee-status="active"] #cursor-marquee .marquee-box {
+      transform: scale(1);
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: cursorMarqueeScroll 5s linear infinite;
+    }
+    .marquee-track span {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      text-transform: uppercase;
+      font-size: 1.1rem;
+      padding: .35em .5em;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+    @keyframes cursorMarqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ==========================================================================
+       5. FIXED NAVIGATION
+       ========================================================================== */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 50;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .site-nav > * {
+      pointer-events: auto;
+    }
+    .nav-logo {
+      font-family: 'Yellowtail', cursive;
+      font-size: 3.6rem;
+      line-height: 1;
+      color: var(--tomato);
+      text-decoration: none;
+      transform: rotate(-8deg);
+      transform-origin: left center;
+      margin-top: .2rem;
+      text-shadow: 0 2px 8px rgba(239, 74, 35, 0.2);
+      transition: transform .3s ease;
+      cursor: pointer;
+    }
+    .nav-logo:hover {
+      transform: rotate(-5deg) scale(1.04);
+    }
+    .nav-center-pill {
+      height: 3rem;
+      border-radius: 999px;
+      background: var(--white);
+      padding: 0 1.25rem;
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(20, 17, 16, 0.08);
+    }
+    .nav-link {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: .2rem 0;
+    }
+    .nav-link .underline-slot {
+      position: absolute;
+      bottom: -0.25rem;
+      left: 0;
+      width: 100%;
+      height: 0.6rem;
+      pointer-events: none;
+    }
+    .nav-link .underline-slot svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .nav-link .underline-slot path {
+      fill: none;
+      stroke: var(--tomato);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-right-btn {
+      height: 3rem;
+      border-radius: 999px;
+      background: var(--white);
+      padding: 0 1.1rem;
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(20, 17, 16, 0.08);
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: 1rem;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform .2s ease, background-color .2s ease;
+    }
+    .nav-right-btn:hover {
+      background: #fff8f5;
+      transform: translateY(-1px);
+    }
+    .status-dot {
+      width: .45rem;
+      height: .45rem;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseGreen 2s infinite;
+    }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 .5rem rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    @media (max-width: 991px) {
+      .nav-center-pill { display: none; }
+    }
+    @media (max-width: 600px) {
+      .site-nav { padding: 1rem; }
+      .nav-logo { font-size: 2.6rem; }
+      .nav-right-btn { height: 2.5rem; font-size: .85rem; padding: 0 .9rem; }
+    }
+
+    /* ==========================================================================
+       6. HERO SECTION (#top)
+       ========================================================================== */
+    #top {
+      position: relative;
+      height: 100vh;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: #f1dfca;
+    }
+    .hero-video-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 50%;
+      z-index: 0;
+      opacity: 0.88;
+      filter: saturate(1.1) brightness(1.02);
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(250, 243, 228, 0.4) 0%, rgba(250, 243, 228, 0.75) 85%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    @media (max-width: 600px) {
+      .hero-video-bg { object-position: 6% 50%; }
+    }
+
+    /* Hero Cursor Card */
+    #hero-cursor-card {
+      position: fixed;
+      width: 16rem;
+      height: 16rem;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 4px solid var(--white);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+      z-index: 2;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity .3s ease;
+      will-change: transform;
+    }
+    #hero-cursor-card.visible {
+      opacity: 1;
+    }
+    #hero-cursor-card .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform: scale(1.2);
+    }
+    #hero-cursor-card .crop-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+    #hero-cursor-card .crop-layer.active {
+      opacity: 1;
+    }
+    @media (max-width: 600px) {
+      #hero-cursor-card {
+        position: absolute;
+        top: 13% !important;
+        left: 50% !important;
+        transform: translate(-50%, 0) rotate(-5deg) !important;
+        width: 7.5rem;
+        height: 7.5rem;
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    /* Hero Content */
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6rem;
+      margin-top: -1.5rem;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+    .hero-content h1 {
+      max-width: 70rem;
+    }
+
+    /* Interactive Time & Budget Quick-Pick Bar */
+    .quick-pick-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .75rem;
+      position: relative;
+      z-index: 4;
+    }
+    .quick-pick-bar {
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: .45rem .55rem .45rem 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 25px rgba(20, 17, 16, 0.12);
+    }
+    .qp-group {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .qp-label {
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 500, "wdth" 87.5, "opsz" 40;
+      font-size: 1.1rem;
+      color: var(--ink);
+      margin-right: .25rem;
+    }
+    .qp-chip {
+      background: rgba(20, 17, 16, 0.05);
+      border: 1px solid rgba(20, 17, 16, 0.15);
+      border-radius: 999px;
+      padding: .3rem .75rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .95rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all .2s ease;
+      user-select: none;
+    }
+    .qp-chip:hover {
+      background: rgba(239, 74, 35, 0.1);
+      border-color: var(--tomato);
+    }
+    .qp-chip.active {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+    .qp-divider {
+      width: 1px;
+      height: 1.5rem;
+      background: rgba(20, 17, 16, 0.2);
+    }
+    .qp-submit-btn {
+      background: var(--tomato);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: .55rem 1.25rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      box-shadow: 0 4px 12px rgba(239, 74, 35, 0.3);
+      transition: transform .2s ease, background-color .2s ease;
+    }
+    .qp-submit-btn:hover {
+      background: #d83c16;
+      transform: translateY(-1px);
+    }
+
+    /* Live Recommendation Pill underneath */
+    .qp-result-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--white);
+      border: 1.5px solid var(--sage);
+      border-radius: 999px;
+      padding: .4rem 1.1rem;
+      font-family: 'Archivo', sans-serif;
+      font-size: .95rem;
+      font-variation-settings: "wght" 600, "wdth" 85;
+      color: var(--ink);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      animation: popIn .3s var(--ease-out);
+    }
+    .qp-result-pill strong {
+      color: var(--tomato);
+      font-variation-settings: "wght" 800, "wdth" 72;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Hero Browse Link */
+    .hero-browse-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: 'Playfair', serif;
+      font-variation-settings: "wght" 500, "wdth" 87.5, "opsz" 40;
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+      position: relative;
+      cursor: pointer;
+    }
+    .hero-browse-link .link-underline {
+      position: absolute;
+      bottom: -0.2rem;
+      left: 0;
+      width: 100%;
+      height: .5rem;
+      pointer-events: none;
+    }
+    .hero-browse-link .link-underline svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .hero-browse-link .link-underline path {
+      fill: none;
+      stroke: var(--tomato);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+    }
+    .arrow-square {
+      width: 1.8rem;
+      height: 1.8rem;
+      background: var(--tomato);
+      border-radius: .35rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .3s ease;
+    }
+    .hero-browse-link:hover .arrow-square {
+      transform: translateY(3px);
+    }
+    .arrow-square svg {
+      width: .9rem;
+      height: .9rem;
+      fill: var(--white);
+    }
+
+    /* Campus Food Ticker Marquee */
+    .hero-ticker-wrap {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 0;
+      width: 100%;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+      mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    }
+    .hero-ticker-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+    .ticker-item {
+      width: 9rem;
+      height: 7rem;
+      margin: 0 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+    }
+    .ticker-item svg {
+      width: 60%;
+      height: 60%;
+      fill: var(--tomato);
+    }
+    .ticker-item span {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: .85rem;
+      text-transform: uppercase;
+      color: var(--tomato);
+      letter-spacing: .02em;
+    }
+    @media (max-width: 600px) {
+      .ticker-item {
+        width: 5.5rem;
+        height: 5rem;
+        margin: 0 1rem;
+      }
+      .ticker-item span { font-size: .75rem; }
+    }
+
+    /* ==========================================================================
+       7. PINNED "LIVE CANTEENS" 3D STACK (#canteens)
+       ========================================================================== */
+    #canteens {
+      position: relative;
+      background: var(--cream);
+      width: 100%;
+    }
+    .canteens-sticky-stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 38fr 62fr;
+      gap: 2rem;
+      padding: 0 3rem 0 5rem;
+      align-items: center;
+    }
+    .canteens-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+      z-index: 10;
+    }
+    .canteens-left-col .eyebrow-s {
+      max-width: 26rem;
+      color: #554a44;
+    }
+    .canteens-left-col h2 {
+      color: var(--ink);
+    }
+
+    /* Interactive Filters */
+    .canteen-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin-top: .5rem;
+    }
+    .canteen-filter-pill {
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: .45rem 1.15rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .canteen-filter-pill:hover {
+      background: #fbf0e8;
+    }
+    .canteen-filter-pill.active {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    /* 3D Stack Stage */
+    .canteens-right-col {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      perspective: 1400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stack-root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .canteen-card {
+      position: absolute;
+      aspect-ratio: 1.75;
+      width: min(80vh, 52vw);
+      left: 50%;
+      top: calc(50% - 5vh);
+      translate: -50% -50%;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      cursor: pointer;
+      border-radius: 1.6rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .canteen-card-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 1.6rem;
+      padding: 1.75vh;
+      position: relative;
+      overflow: hidden;
+      transition: filter .3s ease;
+    }
+    .canteen-card.frame-tomato { background: var(--tomato); }
+    .canteen-card.frame-sage { background: var(--sage); }
+    .canteen-card.frame-butter { background: var(--butter); }
+    .canteen-card.frame-sky { background: var(--sky); }
+    .canteen-card.frame-pink { background: var(--pink); }
+
+    .canteen-card-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 1.1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .canteen-card-inner .crop {
+      width: 100%;
+      height: 100%;
+    }
+    .canteen-card-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.85) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Badges & Chips */
+    .canteen-crowd-pill {
+      position: absolute;
+      top: 1.25rem;
+      left: 1.25rem;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .4rem .9rem;
+      border-radius: 999px;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: .95rem;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .canteen-crowd-pill.chill {
+      background: var(--sage);
+      color: var(--ink);
+    }
+    .canteen-crowd-pill.moderate {
+      background: var(--butter);
+      color: var(--ink);
+    }
+    .canteen-crowd-pill.packed {
+      background: var(--tomato);
+      color: var(--white);
+    }
+
+    .canteen-menu-chip {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 2;
+      background: var(--cream);
+      color: var(--ink);
+      padding: .4rem .9rem;
+      border-radius: 999px;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .95rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .canteen-name-title {
+      position: absolute;
+      bottom: 2.1em;
+      left: 1.5rem;
+      right: 1.5rem;
+      z-index: 2;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: 6.8vh;
+      line-height: .82;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+
+    /* Rotating Corner Badge */
+    .corner-badge-wrap {
+      position: absolute;
+      bottom: 1rem;
+      right: 1rem;
+      width: 9rem;
+      height: 9rem;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .corner-badge-svg {
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+
+    /* Mobile vertical view */
+    .canteens-mobile-list {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding: 2rem 1.5rem 4rem;
+      width: 100%;
+    }
+    @media (max-width: 991px) {
+      .canteens-sticky-stage { display: none; }
+      .canteens-mobile-list { display: flex; }
+      .mobile-header {
+        margin-bottom: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .canteen-card-mobile {
+        width: 100%;
+        aspect-ratio: 1.6;
+        border-radius: 1.2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      }
+    }
+
+    /* ==========================================================================
+       8. MODAL DRAWER (MENU, CROWD CHECK-IN & VENDOR TOGGLE)
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 17, 16, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s var(--ease-out);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .drawer-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-modal {
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 1.5rem;
+      max-width: 44rem;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      transform: translateY(30px) scale(0.97);
+      transition: transform .3s var(--ease-out);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-backdrop.active .drawer-modal {
+      transform: translateY(0) scale(1);
+    }
+    .drawer-header {
+      padding: 1.4rem 1.6rem 1rem;
+      border-bottom: 2px solid rgba(20, 17, 16, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .drawer-header-info h3 {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: 2.2rem;
+      text-transform: uppercase;
+      line-height: .9;
+      color: var(--ink);
+    }
+    .drawer-meta-badges {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin-top: .4rem;
+      flex-wrap: wrap;
+    }
+    .scout-badge {
+      background: var(--butter);
+      color: var(--ink);
+      padding: .25rem .65rem;
+      border-radius: 999px;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .85rem;
+      border: 1px solid var(--ink);
+    }
+    .drawer-close-btn {
+      background: none;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      width: 2.4rem;
+      height: 2.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--ink);
+      transition: background-color .2s ease;
+    }
+    .drawer-close-btn:hover {
+      background: var(--tomato);
+      color: var(--white);
+    }
+
+    /* Tabs */
+    .drawer-tabs {
+      display: flex;
+      overflow-x: auto;
+      padding: .6rem 1.6rem;
+      gap: .5rem;
+      background: rgba(20, 17, 16, 0.03);
+      border-bottom: 1px solid rgba(20, 17, 16, 0.08);
+      scrollbar-width: none;
+    }
+    .drawer-tabs::-webkit-scrollbar { display: none; }
+    .drawer-tab-btn {
+      background: var(--white);
+      border: 1px solid rgba(20, 17, 16, 0.2);
+      border-radius: 999px;
+      padding: .35rem .9rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .95rem;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .drawer-tab-btn.active {
+      background: var(--tomato);
+      color: var(--white);
+      border-color: var(--tomato);
+    }
+
+    /* Body section */
+    .drawer-body {
+      padding: 1.4rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    /* 1-Tap Student Check-In Section */
+    .checkin-section {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 1.1rem;
+      padding: 1.1rem 1.3rem;
+    }
+    .checkin-section-title {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      margin-bottom: .25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .checkin-subtitle {
+      font-family: 'Playfair', serif;
+      font-size: .95rem;
+      color: #665c56;
+      margin-bottom: .85rem;
+    }
+    .checkin-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+    }
+    .btn-checkin {
+      border: 2px solid var(--ink);
+      border-radius: .85rem;
+      padding: .75rem .5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .25rem;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-checkin:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .btn-checkin.chill { background: var(--sage); }
+    .btn-checkin.mod { background: var(--butter); }
+    .btn-checkin.packed { background: var(--pink); }
+    .btn-checkin strong {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+    }
+    .btn-checkin span {
+      font-size: .85rem;
+      color: #3d3531;
+    }
+
+    /* Menu Items List */
+    .menu-section-title {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 800, "wdth" 72;
+      font-size: 1.35rem;
+      text-transform: uppercase;
+      margin-bottom: .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .menu-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+    .menu-item-row {
+      background: var(--white);
+      border: 1.5px solid rgba(20, 17, 16, 0.12);
+      border-radius: .85rem;
+      padding: .85rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color .2s ease;
+    }
+    .menu-item-row.sold-out {
+      opacity: 0.55;
+      background: #f0eae1;
+      text-decoration: line-through;
+    }
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .veg-dot {
+      width: .65rem;
+      height: .65rem;
+      border-radius: 50%;
+      background: #10b981;
+      border: 1.5px solid #059669;
+      flex-shrink: 0;
+    }
+    .item-name {
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+    .item-meta {
+      font-family: 'Playfair', serif;
+      font-size: .9rem;
+      color: #736760;
+    }
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+    }
+    .item-price {
+      font-family: 'Titan One', cursive;
+      font-size: 1.35rem;
+      color: var(--tomato);
+    }
+    .fits-badge {
+      border-radius: 999px;
+      padding: .2rem .6rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .8rem;
+      text-transform: uppercase;
+    }
+    .fits-badge.fit {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .fits-badge.tight {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    /* Vendor Toggle Control */
+    .drawer-footer {
+      padding: 1.2rem 1.6rem;
+      background: rgba(20, 17, 16, 0.05);
+      border-top: 2px solid rgba(20, 17, 16, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .8rem;
+    }
+    .vendor-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+    }
+    .vendor-switch {
+      position: relative;
+      width: 3.2rem;
+      height: 1.8rem;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color .2s ease;
+      border: 2px solid var(--ink);
+    }
+    .vendor-switch.on {
+      background: var(--tomato);
+    }
+    .vendor-switch-handle {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 1.25rem;
+      height: 1.25rem;
+      background: var(--white);
+      border-radius: 50%;
+      transition: transform .2s ease;
+    }
+    .vendor-switch.on .vendor-switch-handle {
+      transform: translateX(1.35rem);
+    }
+    .vendor-actions {
+      display: none;
+      align-items: center;
+      gap: .6rem;
+    }
+    .vendor-actions.active {
+      display: flex;
+    }
+    .btn-rush-hour {
+      background: var(--tomato);
+      color: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: .4rem .9rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      font-size: .85rem;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-sold-toggle {
+      background: var(--white);
+      border: 1px solid var(--ink);
+      border-radius: .4rem;
+      padding: .2rem .5rem;
+      font-size: .75rem;
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       9. TALL "CAMPUS CRAVINGS & CROWD PULSE" (#cravings)
+       ========================================================================== */
+    #cravings {
+      position: relative;
+      height: 340vh;
+      width: 100%;
+      background: var(--page);
+      transition: background-color .7s var(--ease-out);
+    }
+    .cravings-sticky-header {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 1.5rem;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .cravings-sticky-header > * {
+      pointer-events: auto;
+    }
+    .stamp-sticker-wrap {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      max-width: 65rem;
+      pointer-events: none;
+    }
+    .stamp-sticker {
+      position: absolute;
+      left: -3rem;
+      top: -8rem;
+      width: 10rem;
+      transform: rotate(-10deg);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform .2s ease;
+    }
+    .stamp-sticker:hover {
+      transform: rotate(-6deg) scale(1.08);
+    }
+    .cravings-text-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      max-width: 60rem;
+    }
+    .cravings-text-wrap .eyebrow-m {
+      color: #9c9288;
+    }
+    .cravings-text-wrap .body-p {
+      max-width: 26rem;
+      color: #c7bdb4;
+    }
+
+    /* 12 Parallax Cards */
+    .cravings-cards-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .craving-parallax-card {
+      position: absolute;
+      aspect-ratio: 4/5;
+      border-radius: 1.25rem;
+      overflow: visible;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      pointer-events: auto;
+      cursor: grab;
+      will-change: transform;
+      background: #1e1b19;
+      border: 3px solid rgba(250, 243, 228, 0.15);
+    }
+    .craving-card-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 1.1rem;
+      overflow: hidden;
+      position: relative;
+    }
+    .craving-parallax-card:active {
+      cursor: grabbing;
+    }
+
+    /* Titan One stickers */
+    .titan-sticker {
+      position: absolute;
+      bottom: -0.9rem;
+      left: 50%;
+      transform: translateX(-50%) rotate(var(--rot, 0deg));
+      font-family: 'Titan One', cursive;
+      font-size: 3.1rem;
+      color: var(--tomato);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 3;
+      -webkit-text-stroke: .32rem var(--cream);
+      paint-order: stroke fill;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Cream caption tags */
+    .craving-tag {
+      position: absolute;
+      bottom: .7rem;
+      left: .7rem;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Archivo', sans-serif;
+      font-variation-settings: "wght" 700, "wdth" 72;
+      text-transform: uppercase;
+      font-size: .9rem;
+      padding: .25rem .5rem;
+      border-radius: .3rem;
+      z-index: 3;
+      pointer-events: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 600px) {
+      .craving-parallax-card {
+        width: 8rem !important;
+      }
+      .titan-sticker {
+        font-size: 1.9rem;
+        -webkit-text-stroke: .22rem var(--cream);
+      }
+      .craving-tag {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       10. REDUCED MOTION SAFEGUARDS
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      #cursor-marquee, #wipe-overlay {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Load Wipe Overlay -->
+  <div id="wipe-overlay" aria-hidden="true">
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <path id="wipe-path"
+        d="M43 259C296 11.5688 994 -3 922.994 498.259C851.988 999.517 281.229 1004.28 123 767C-35.2287 529.721 179 259 472 259C765 259 792 498.259 659 654C526 809.741 319 755 285 669.001C251 583.001 299 452 496 452C693 452 876.073 639.171 935 937.001"
+        fill="none"
+        stroke="#ef4a23"
+        stroke-width="0"
+        stroke-linecap="round"
+        stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <!-- 2. Cursor Marquee Pill -->
+  <div id="cursor-marquee" aria-hidden="true">
+    <div class="marquee-box">
+      <div class="marquee-track">
+        <span>MENU + LIVE WAIT &rarr;</span>
+        <span>MENU + LIVE WAIT &rarr;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Fixed Navigation -->
+  <header class="site-nav">
+    <a href="#top" class="nav-logo" aria-label="LocalEats Home">LocalEats</a>
+
+    <nav class="nav-center-pill" aria-label="Primary">
+      <a href="#canteens" class="nav-link" data-draw-line>
+        <span>Canteens</span>
+        <span class="underline-slot" aria-hidden="true"></span>
+      </a>
+      <a href="#canteens" class="nav-link" data-draw-line>
+        <span>Live Queue</span>
+        <span class="underline-slot" aria-hidden="true"></span>
+      </a>
+      <a href="#cravings" class="nav-link" data-draw-line>
+        <span>Cravings</span>
+        <span class="underline-slot" aria-hidden="true"></span>
+      </a>
+    </nav>
+
+    <button type="button" class="nav-right-btn" id="open-drawer-btn" aria-haspopup="dialog">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Live Check-In / Vendor</span>
+    </button>
+  </header>
+
+  <!-- Main Content Structure -->
+  <main>
+    <!-- 4. Hero Section (#top) -->
+    <section id="top" data-cursor-cards>
+      <!-- Background Video -->
+      <video class="hero-video-bg" autoplay muted loop playsinline preload="auto" aria-hidden="true"
+        poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261110_224241_f6feccd5-1c45-4d22-b369-f927916f9973.png&w=2048&q=85">
+        <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261110_231342_88260d66-aa30-4612-9157-d7f1b5a66d8c.mp4" type="video/mp4">
+      </video>
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <!-- Cursor Follow Food Card -->
+      <div id="hero-cursor-card" aria-hidden="true">
+        <div class="card-inner">
+          <div class="crop-layer active" data-crop="work1:2"></div>
+          <div class="crop-layer" data-crop="work2:3"></div>
+          <div class="crop-layer" data-crop="work2:0"></div>
+          <div class="crop-layer" data-crop="work1:0"></div>
+          <div class="crop-layer" data-crop="bts:2"></div>
+          <div class="crop-layer" data-crop="team1:0"></div>
+          <div class="crop-layer" data-crop="team2:0"></div>
+          <div class="crop-layer" data-crop="work1:1"></div>
+        </div>
+      </div>
+
+      <!-- Hero Centred Content -->
+      <div class="hero-content">
+        <h1 class="hero-headline" data-text-reveal="chars" data-font-weight-hover>
+          <span class="line">SKIP THE</span>
+          <span class="line">CANTEEN <span class="alt-word">queue</span></span>
+        </h1>
+
+        <!-- Time & Budget Quick-Pick Bar -->
+        <div class="quick-pick-container">
+          <div class="quick-pick-bar" role="search" aria-label="Campus food quick picker">
+            <div class="qp-group">
+              <span class="qp-label">Break:</span>
+              <button type="button" class="qp-chip" data-qp-break="5">5 mins</button>
+              <button type="button" class="qp-chip active" data-qp-break="15">15 mins</button>
+              <button type="button" class="qp-chip" data-qp-break="30">30 mins</button>
+            </div>
+
+            <div class="qp-divider" aria-hidden="true"></div>
+
+            <div class="qp-group">
+              <span class="qp-label">Budget:</span>
+              <button type="button" class="qp-chip" data-qp-budget="50">Under &#8377;50</button>
+              <button type="button" class="qp-chip active" data-qp-budget="80">Under &#8377;80</button>
+              <button type="button" class="qp-chip" data-qp-budget="999">Any</button>
+            </div>
+
+            <button type="button" class="qp-submit-btn" id="qp-find-btn">
+              <span>Find Fast Food</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12l-6-6h12z"/></svg>
+            </button>
+          </div>
+
+          <!-- Dynamic recommendation result slot -->
+          <div id="qp-result-box" class="qp-result-pill" style="display: none;"></div>
+        </div>
+
+        <!-- Browse Link -->
+        <a href="#canteens" class="hero-browse-link" data-draw-line>
+          <span>Browse all 5 canteens</span>
+          <span class="arrow-square" aria-hidden="true">
+            <svg viewBox="0 0 13 14">
+              <path d="M12.94 5.7 9.95 8 6.9 10.37l.84 1.86V0h-2.55v12.23l.85-1.86L3 8 0 5.7V9.05l6.47 4.95 6.47-4.95z"/>
+            </svg>
+          </span>
+          <span class="link-underline" aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <!-- Campus Food Ticker Marquee -->
+      <div class="hero-ticker-wrap" aria-hidden="true">
+        <div class="hero-ticker-track" id="ticker-track">
+          <!-- 8 Inline Tomato SVGs -->
+          <!-- 1. Coffee cup -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 5h-2V5h2v3zM2 19h20v2H2z"/></svg>
+            <span>Fresh Brew</span>
+          </div>
+          <!-- 2. Steaming bowl -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2c1.1 0 2 .9 2 2 0 1.5-1.5 2.5-2 3.5-.5-1-2-2-2-3.5 0-1.1.9-2 2-2zm-5 1c.8 0 1.5.7 1.5 1.5 0 1.1-1.1 1.9-1.5 2.6-.4-.7-1.5-1.5-1.5-2.6 0-.8.7-1.5 1.5-1.5zm10 0c.8 0 1.5.7 1.5 1.5 0 1.1-1.1 1.9-1.5 2.6-.4-.7-1.5-1.5-1.5-2.6 0-.8.7-1.5 1.5-1.5zM2 12v2c0 4.97 3.58 9 8 9.87V24h4v-.13c4.42-.87 8-4.9 8-9.87v-2H2z"/></svg>
+            <span>Hot Meals</span>
+          </div>
+          <!-- 3. Burger -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M21.5 10.5C21.05 6.27 17.07 3 12 3S2.95 6.27 2.5 10.5h19zM2 13h20v2H2zm1 3.5h18c-.8 2.8-3.4 4.5-9 4.5s-8.2-1.7-9-4.5z"/></svg>
+            <span>Quick Bites</span>
+          </div>
+          <!-- 4. Rush bolt -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.66 0 .8.55.67.78L11 21z"/></svg>
+            <span>Rush Hour</span>
+          </div>
+          <!-- 5. Stopwatch -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+            <span>Wait Tracker</span>
+          </div>
+          <!-- 6. Pizza slice -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.43 2 5.23 3.54 3.01 6L12 22l8.99-16C18.77 3.54 15.57 2 12 2zm0 4.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5z"/></svg>
+            <span>Canteen Pies</span>
+          </div>
+          <!-- 7. Fork & knife -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v16h2.5V2c-2.76 0-5 2.24-5 5v5h2.5V6z"/></svg>
+            <span>Fresh Eats</span>
+          </div>
+          <!-- 8. Freshness flame -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2.5C9.72 6.13 7.5 8.9 7.5 12.5 7.5 15.54 9.96 18 13 18c.6 0 1.18-.1 1.71-.28-.59-.76-.96-1.72-.96-2.72 0-2.22 1.6-4.04 3.75-4.43C16.88 6.42 14.4 3.95 12 2.5zM17.5 13.5c0 1.93-1.57 3.5-3.5 3.5-.2 0-.39-.02-.58-.06.66-.82 1.08-1.87 1.08-3.02 0-.44-.06-.86-.18-1.26 1.83.47 3.18 1.83 3.18 3.84z"/></svg>
+            <span>Live Pulse</span>
+          </div>
+
+          <!-- Duplicate 8 items for seamless infinite scroll -->
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 5h-2V5h2v3zM2 19h20v2H2z"/></svg>
+            <span>Fresh Brew</span>
+          </div>
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2c1.1 0 2 .9 2 2 0 1.5-1.5 2.5-2 3.5-.5-1-2-2-2-3.5 0-1.1.9-2 2-2zm-5 1c.8 0 1.5.7 1.5 1.5 0 1.1-1.1 1.9-1.5 2.6-.4-.7-1.5-1.5-1.5-2.6 0-.8.7-1.5 1.5-1.5zm10 0c.8 0 1.5.7 1.5 1.5 0 1.1-1.1 1.9-1.5 2.6-.4-.7-1.5-1.5-1.5-2.6 0-.8.7-1.5 1.5-1.5zM2 12v2c0 4.97 3.58 9 8 9.87V24h4v-.13c4.42-.87 8-4.9 8-9.87v-2H2z"/></svg>
+            <span>Hot Meals</span>
+          </div>
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M21.5 10.5C21.05 6.27 17.07 3 12 3S2.95 6.27 2.5 10.5h19zM2 13h20v2H2zm1 3.5h18c-.8 2.8-3.4 4.5-9 4.5s-8.2-1.7-9-4.5z"/></svg>
+            <span>Quick Bites</span>
+          </div>
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.66 0 .8.55.67.78L11 21z"/></svg>
+            <span>Rush Hour</span>
+          </div>
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+            <span>Wait Tracker</span>
+          </div>
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.43 2 5.23 3.54 3.01 6L12 22l8.99-16C18.77 3.54 15.57 2 12 2zm0 4.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5z"/></svg>
+            <span>Canteen Pies</span>
+          </div>
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v16h2.5V2c-2.76 0-5 2.24-5 5v5h2.5V6z"/></svg>
+            <span>Fresh Eats</span>
+          </div>
+          <div class="ticker-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2.5C9.72 6.13 7.5 8.9 7.5 12.5 7.5 15.54 9.96 18 13 18c.6 0 1.18-.1 1.71-.28-.59-.76-.96-1.72-.96-2.72 0-2.22 1.6-4.04 3.75-4.43C16.88 6.42 14.4 3.95 12 2.5zM17.5 13.5c0 1.93-1.57 3.5-3.5 3.5-.2 0-.39-.02-.58-.06.66-.82 1.08-1.87 1.08-3.02 0-.44-.06-.86-.18-1.26 1.83.47 3.18 1.83 3.18 3.84z"/></svg>
+            <span>Live Pulse</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Pinned "Live Canteens" 3D Stack (#canteens) -->
+    <section id="canteens" data-featured-stack>
+      <!-- Desktop Pinned Stage (>= 992px) -->
+      <div class="canteens-sticky-stage">
+        <!-- Left Column -->
+        <div class="canteens-left-col" data-scroll-reveal-group>
+          <p class="eyebrow-s">Updated live by students on campus. Check real wait times before you walk.</p>
+          <h2 class="section-headline" data-text-reveal="chars" data-font-weight-hover>
+            <span class="line">LIVE</span>
+            <span class="line"><span class="alt-word">canteens</span></span>
+          </h2>
+
+          <div class="canteen-filter-group" role="group" aria-label="Filter canteens">
+            <button type="button" class="canteen-filter-pill active" data-filter="all">All (5)</button>
+            <button type="button" class="canteen-filter-pill" data-filter="chill">Chill (&lt;5m)</button>
+            <button type="button" class="canteen-filter-pill" data-filter="budget">Budget (&lt;&#8377;60)</button>
+          </div>
+        </div>
+
+        <!-- Right Column 3D Stack Stage -->
+        <div class="canteens-right-col">
+          <div class="stack-root" id="stack-root">
+            <!-- Card 1: MAIN FOOD COURT -->
+            <div class="canteen-card frame-tomato" data-canteen-id="1" data-cursor-marquee-text="Menu + Live Wait &rarr;">
+              <div class="canteen-card-frame">
+                <div class="canteen-card-inner">
+                  <div class="crop" data-crop="work1:0"></div>
+                  <div class="canteen-card-gradient"></div>
+                  <div class="canteen-crowd-pill packed" data-card-badge="1">&bull; PACKED &bull; 24 MIN WAIT &bull; JUST NOW</div>
+                  <div class="canteen-menu-chip" data-card-chip="1">Veg Thali &#8377;70 &bull; Paneer Roll &#8377;65</div>
+                  <h3 class="canteen-name-title">MAIN FOOD COURT</h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: NESCAFÉ & MAGGI HUB -->
+            <div class="canteen-card frame-sage" data-canteen-id="2" data-cursor-marquee-text="Menu + Live Wait &rarr;">
+              <div class="canteen-card-frame">
+                <div class="canteen-card-inner">
+                  <div class="crop" data-crop="work1:1"></div>
+                  <div class="canteen-card-gradient"></div>
+                  <div class="canteen-crowd-pill chill" data-card-badge="2">&bull; CHILL &bull; 3 MIN WAIT &bull; 1M AGO</div>
+                  <div class="canteen-menu-chip" data-card-chip="2">Double Masala Maggi &#8377;45 &bull; Iced Mocha &#8377;60</div>
+                  <h3 class="canteen-name-title">NESCAF&Eacute; &amp; MAGGI HUB</h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: BAKERY & PATISSERIE -->
+            <div class="canteen-card frame-butter" data-canteen-id="3" data-cursor-marquee-text="Menu + Live Wait &rarr;">
+              <div class="canteen-card-frame">
+                <div class="canteen-card-inner">
+                  <div class="crop" data-crop="work1:2"></div>
+                  <div class="canteen-card-gradient"></div>
+                  <div class="canteen-crowd-pill chill" data-card-badge="3">&bull; CHILL &bull; 5 MIN WAIT &bull; 2M AGO</div>
+                  <div class="canteen-menu-chip" data-card-chip="3">Butter Croissant &#8377;55 &bull; Paneer Puff &#8377;35</div>
+                  <h3 class="canteen-name-title">BAKERY &amp; PATISSERIE</h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: SOUTH EXPRESS CORNER -->
+            <div class="canteen-card frame-sky" data-canteen-id="4" data-cursor-marquee-text="Menu + Live Wait &rarr;">
+              <div class="canteen-card-frame">
+                <div class="canteen-card-inner">
+                  <div class="crop" data-crop="work1:3"></div>
+                  <div class="canteen-card-gradient"></div>
+                  <div class="canteen-crowd-pill moderate" data-card-badge="4">&bull; MODERATE &bull; 11 MIN WAIT &bull; 3M AGO</div>
+                  <div class="canteen-menu-chip" data-card-chip="4">Masala Dosa &#8377;50 &bull; Idli Sambar &#8377;35</div>
+                  <h3 class="canteen-name-title">SOUTH EXPRESS CORNER</h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5: NIGHT MESS & TANDOOR -->
+            <div class="canteen-card frame-pink" data-canteen-id="5" data-cursor-marquee-text="Menu + Live Wait &rarr;">
+              <div class="canteen-card-frame">
+                <div class="canteen-card-inner">
+                  <div class="crop" data-crop="work2:0"></div>
+                  <div class="canteen-card-gradient"></div>
+                  <div class="canteen-crowd-pill moderate" data-card-badge="5">&bull; MODERATE &bull; 14 MIN WAIT &bull; 4M AGO</div>
+                  <div class="canteen-menu-chip" data-card-chip="5">Chilli Paneer Bowl &#8377;85 &bull; Garlic Naan Combo &#8377;75</div>
+                  <h3 class="canteen-name-title">NIGHT MESS &amp; TANDOOR</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rotating Corner Badge -->
+          <div class="corner-badge-wrap" aria-hidden="true">
+            <svg class="corner-badge-svg" id="corner-badge" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="98" fill="var(--tomato)" />
+              <path id="badge-circle-path" d="M 100, 100 m -69.4, 0 a 69.4,69.4 0 1,1 138.8,0 a 69.4,69.4 0 1,1 -138.8,0" fill="none" />
+              <text fill="var(--cream)" font-family="Archivo" font-weight="800" font-size="12.2" letter-spacing="1.5">
+                <textPath href="#badge-circle-path" textLength="436">CHECK &bull; CROWD &bull; ORDER &bull; FAST &bull;</textPath>
+              </text>
+              <!-- Center timer icon -->
+              <g transform="translate(100, 100) scale(0.9)">
+                <circle cx="0" cy="0" r="18" fill="none" stroke="var(--cream)" stroke-width="3" />
+                <line x1="0" y1="0" x2="0" y2="-9" stroke="var(--cream)" stroke-width="3" stroke-linecap="round" />
+                <line x1="0" y1="0" x2="6" y2="0" stroke="var(--cream)" stroke-width="3" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile List Fallback (<= 991px) -->
+      <div class="canteens-mobile-list">
+        <div class="mobile-header">
+          <p class="eyebrow-s">Updated live by students on campus.</p>
+          <h2 class="section-headline">LIVE CANTEENS</h2>
+          <div class="canteen-filter-group">
+            <button type="button" class="canteen-filter-pill active" data-filter="all">All (5)</button>
+            <button type="button" class="canteen-filter-pill" data-filter="chill">Chill (&lt;5m)</button>
+            <button type="button" class="canteen-filter-pill" data-filter="budget">Budget (&lt;&#8377;60)</button>
+          </div>
+        </div>
+
+        <div class="canteen-card-mobile frame-tomato" data-canteen-id="1">
+          <div class="crop" data-crop="work1:0"></div>
+          <div class="canteen-card-gradient"></div>
+          <div class="canteen-crowd-pill packed" data-card-badge="1">&bull; PACKED &bull; 24M</div>
+          <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">MAIN FOOD COURT</h3>
+        </div>
+
+        <div class="canteen-card-mobile frame-sage" data-canteen-id="2">
+          <div class="crop" data-crop="work1:1"></div>
+          <div class="canteen-card-gradient"></div>
+          <div class="canteen-crowd-pill chill" data-card-badge="2">&bull; CHILL &bull; 3M</div>
+          <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">NESCAF&Eacute; &amp; MAGGI</h3>
+        </div>
+
+        <div class="canteen-card-mobile frame-butter" data-canteen-id="3">
+          <div class="crop" data-crop="work1:2"></div>
+          <div class="canteen-card-gradient"></div>
+          <div class="canteen-crowd-pill chill" data-card-badge="3">&bull; CHILL &bull; 5M</div>
+          <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">BAKERY &amp; PATISSERIE</h3>
+        </div>
+
+        <div class="canteen-card-mobile frame-sky" data-canteen-id="4">
+          <div class="crop" data-crop="work1:3"></div>
+          <div class="canteen-card-gradient"></div>
+          <div class="canteen-crowd-pill moderate" data-card-badge="4">&bull; MODERATE &bull; 11M</div>
+          <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">SOUTH EXPRESS</h3>
+        </div>
+
+        <div class="canteen-card-mobile frame-pink" data-canteen-id="5">
+          <div class="crop" data-crop="work2:0"></div>
+          <div class="canteen-card-gradient"></div>
+          <div class="canteen-crowd-pill moderate" data-card-badge="5">&bull; MODERATE &bull; 14M</div>
+          <h3 class="canteen-name-title" style="font-size: 2.2rem; bottom: 1rem;">NIGHT MESS &amp; TANDOOR</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Tall "Campus Cravings & Crowd Pulse" (#cravings) -->
+    <section id="cravings" data-page-theme="dark">
+      <!-- Sticky Centred Headline -->
+      <div class="cravings-sticky-header">
+        <div class="stamp-sticker-wrap">
+          <div class="stamp-sticker" id="momentum-stamp" title="LocalEats Stamp">
+            <svg viewBox="0 0 200 120" style="width: 100%; height: auto; overflow: visible;">
+              <ellipse cx="100" cy="60" rx="90" ry="50" fill="var(--cream)" stroke="var(--tomato)" stroke-width="8" />
+              <text x="100" y="68" fill="var(--tomato)" font-family="Yellowtail" font-size="44" text-anchor="middle">LocalEats</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="cravings-text-wrap" data-scroll-reveal-group>
+          <p class="eyebrow-m">Real-time tags across every campus counter</p>
+          <h2 class="cravings-headline" data-text-reveal="chars" data-font-weight-hover>
+            <span class="line"><span class="alt-word">Beat</span> THE <span class="alt-word">rush</span></span>
+          </h2>
+          <p class="body-p">Five campus kitchens, live wait badges, and honest menu prices&mdash;crowdsourced by hungry students between lectures.</p>
+        </div>
+      </div>
+
+      <!-- 12 Parallax Dish & Queue Cards -->
+      <div class="cravings-cards-container">
+        <!-- 1. Left: 2.5vw, top 3%, 14rem, rotate -4deg, speed 1, team1:0, Titan sticker "Iced Coffee ₹50" (-7deg) -->
+        <div class="craving-parallax-card" style="left: 2.5vw; top: 3%; width: 14rem; transform: rotate(-4deg);" data-speed="1">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="team1:0"></div>
+          </div>
+          <span class="titan-sticker" style="--rot: -7deg;">Iced Coffee &#8377;50</span>
+        </div>
+
+        <!-- 2. Left: 21vw, top 19%, 11rem, rotate 3deg, speed 0.6, bts:0, Tag "CHILL • 3 MIN WAIT" -->
+        <div class="craving-parallax-card" style="left: 21vw; top: 19%; width: 11rem; transform: rotate(3deg);" data-speed="0.6">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="bts:0"></div>
+          </div>
+          <span class="craving-tag">CHILL &bull; 3 MIN WAIT</span>
+        </div>
+
+        <!-- 3. Left: 3vw, top 33%, 13rem, rotate 5deg, speed 1.3, work1:2, Titan sticker "Croissant ₹55" (4deg) -->
+        <div class="craving-parallax-card" style="left: 3vw; top: 33%; width: 13rem; transform: rotate(5deg);" data-speed="1.3">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="work1:2"></div>
+          </div>
+          <span class="titan-sticker" style="--rot: 4deg;">Croissant &#8377;55</span>
+        </div>
+
+        <!-- 4. Left: 23vw, top 49%, 13.5rem, rotate -3deg, speed 0.8, bts:2, Tag "HOT PASTA • 6M PREP" -->
+        <div class="craving-parallax-card" style="left: 23vw; top: 49%; width: 13.5rem; transform: rotate(-3deg);" data-speed="0.8">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="bts:2"></div>
+          </div>
+          <span class="craving-tag">HOT PASTA &bull; 6M PREP</span>
+        </div>
+
+        <!-- 5. Left: 2vw, top 64%, 11.5rem, rotate -6deg, speed 1.15, work2:3, Titan sticker "Citrus Fizz ₹35" (-5deg) -->
+        <div class="craving-parallax-card" style="left: 2vw; top: 64%; width: 11.5rem; transform: rotate(-6deg);" data-speed="1.15">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="work2:3"></div>
+          </div>
+          <span class="titan-sticker" style="--rot: -5deg;">Citrus Fizz &#8377;35</span>
+        </div>
+
+        <!-- 6. Left: 20vw, top 79%, 14rem, rotate 4deg, speed 0.7, team2:0, Titan sticker "Peri Fries ₹45" (6deg) -->
+        <div class="craving-parallax-card" style="left: 20vw; top: 79%; width: 14rem; transform: rotate(4deg);" data-speed="0.7">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="team2:0"></div>
+          </div>
+          <span class="titan-sticker" style="--rot: 6deg;">Peri Fries &#8377;45</span>
+        </div>
+
+        <!-- 7. Right: 3vw, top 2%, 13.5rem, rotate 4deg, speed 0.75, work1:0, Titan sticker "Fresh Juice ₹40" (5deg) -->
+        <div class="craving-parallax-card" style="right: 3vw; top: 2%; width: 13.5rem; transform: rotate(4deg);" data-speed="0.75">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="work1:0"></div>
+          </div>
+          <span class="titan-sticker" style="--rot: 5deg;">Fresh Juice &#8377;40</span>
+        </div>
+
+        <!-- 8. Right: 22vw, top 17%, 11rem, rotate -5deg, speed 1.25, bts:1, Tag "NO QUEUE AT BAKERY" -->
+        <div class="craving-parallax-card" style="right: 22vw; top: 17%; width: 11rem; transform: rotate(-5deg);" data-speed="1.25">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="bts:1"></div>
+          </div>
+          <span class="craving-tag">NO QUEUE AT BAKERY</span>
+        </div>
+
+        <!-- 9. Right: 2.5vw, top 32%, 14rem, rotate -3deg, speed 0.9, work2:0, Titan sticker "Night Maggi ₹45" (-6deg) -->
+        <div class="craving-parallax-card" style="right: 2.5vw; top: 32%; width: 14rem; transform: rotate(-3deg);" data-speed="0.9">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="work2:0"></div>
+          </div>
+          <span class="titan-sticker" style="--rot: -6deg;">Night Maggi &#8377;45</span>
+        </div>
+
+        <!-- 10. Right: 23vw, top 48%, 13rem, rotate 5deg, speed 1.4, team1:3, Titan sticker "Masala Chai ₹20" (4deg) -->
+        <div class="craving-parallax-card" style="right: 23vw; top: 48%; width: 13rem; transform: rotate(5deg);" data-speed="1.4">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="team1:3"></div>
+          </div>
+          <span class="titan-sticker" style="--rot: 4deg;">Masala Chai &#8377;20</span>
+        </div>
+
+        <!-- 11. Right: 3vw, top 63%, 11.5rem, rotate 6deg, speed 0.65, bts:3, Tag "1:15 PM RUSH ALERT" -->
+        <div class="craving-parallax-card" style="right: 3vw; top: 63%; width: 11.5rem; transform: rotate(6deg);" data-speed="0.65">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="bts:3"></div>
+          </div>
+          <span class="craving-tag">1:15 PM RUSH ALERT</span>
+        </div>
+
+        <!-- 12. Right: 20vw, top 78%, 14rem, rotate -4deg, speed 1.05, work1:3, Titan sticker "Street Roll ₹65" (-4deg) -->
+        <div class="craving-parallax-card" style="right: 20vw; top: 78%; width: 14rem; transform: rotate(-4deg);" data-speed="1.05">
+          <div class="craving-card-inner">
+            <div class="crop" data-crop="work1:3"></div>
+          </div>
+          <span class="titan-sticker" style="--rot: -4deg;">Street Roll &#8377;65</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Interactive Canteen Menu, Check-In & Vendor Modal Drawer -->
+  <div class="drawer-backdrop" id="canteen-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-canteen-title">
+    <div class="drawer-modal">
+      <!-- Header -->
+      <div class="drawer-header">
+        <div class="drawer-header-info">
+          <h3 id="drawer-canteen-title">MAIN FOOD COURT</h3>
+          <div class="drawer-meta-badges">
+            <span class="canteen-crowd-pill packed" id="drawer-crowd-badge">&bull; PACKED &bull; 24 MIN WAIT</span>
+            <span class="scout-badge" id="scout-badge">&#9733; <span id="scout-pts-num">50</span> Campus Scout Pts</span>
+          </div>
+        </div>
+        <button type="button" class="drawer-close-btn" id="drawer-close-btn" aria-label="Close dialog">&times;</button>
+      </div>
+
+      <!-- Canteen Switcher Tabs -->
+      <div class="drawer-tabs" role="tablist">
+        <button type="button" class="drawer-tab-btn active" data-tab-canteen="1">Food Court</button>
+        <button type="button" class="drawer-tab-btn" data-tab-canteen="2">Nescaf&eacute;</button>
+        <button type="button" class="drawer-tab-btn" data-tab-canteen="3">Bakery</button>
+        <button type="button" class="drawer-tab-btn" data-tab-canteen="4">South Corner</button>
+        <button type="button" class="drawer-tab-btn" data-tab-canteen="5">Night Mess</button>
+      </div>
+
+      <!-- Drawer Content Body -->
+      <div class="drawer-body">
+        <!-- 1-Tap Student Check-In Section -->
+        <div class="checkin-section">
+          <div class="checkin-section-title">
+            <span>1-Tap Student Crowd Check-In</span>
+            <span style="font-size: .85rem; color: var(--tomato); font-weight: 700;">+10 Scout Pts</span>
+          </div>
+          <p class="checkin-subtitle">Are you at this counter right now? Tap to update the live estimate for everyone:</p>
+          <div class="checkin-btn-row">
+            <button type="button" class="btn-checkin chill" data-report-wait="3">
+              <strong>Chill</strong>
+              <span>~3 mins</span>
+            </button>
+            <button type="button" class="btn-checkin mod" data-report-wait="12">
+              <strong>Moderate</strong>
+              <span>~12 mins</span>
+            </button>
+            <button type="button" class="btn-checkin packed" data-report-wait="25">
+              <strong>Packed</strong>
+              <span>~25 mins</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Menu List with Break-Fit Tag -->
+        <div>
+          <div class="menu-section-title">
+            <span>Live Kitchen Menu</span>
+            <span style="font-size: .85rem; font-family: 'Playfair'; font-style: italic; color: #776d66;" id="menu-break-status">Break window: 15 mins</span>
+          </div>
+          <div class="menu-items-list" id="drawer-menu-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer & Vendor Demo Controls -->
+      <div class="drawer-footer">
+        <div class="vendor-toggle-wrap">
+          <div class="vendor-switch" id="vendor-switch" role="switch" aria-checked="false" title="Toggle vendor live demo controls">
+            <div class="vendor-switch-handle"></div>
+          </div>
+          <span style="font-family: 'Archivo'; font-variation-settings: 'wght' 700, 'wdth' 72; font-size: .95rem; text-transform: uppercase;">Vendor Mode</span>
+        </div>
+
+        <div class="vendor-actions" id="vendor-actions">
+          <button type="button" class="btn-rush-hour" id="vendor-rush-btn">&#9889; Rush Hour (+15m)</button>
+          <span style="font-size: .85rem; font-style: italic; color: #555;">(Click items to toggle Sold Out)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       LIBRARIES (LOAD IN EXACT SPECIFIED ORDER)
+       ========================================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.17/dist/lenis.min.js"></script>
+
+  <!-- ==========================================================================
+       MAIN JAVASCRIPT
+       ========================================================================== -->
+  <script>
+    (function() {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. PLUGIN REGISTRATION & FAILSAFE
+         ------------------------------------------------------------------------ */
+      const pluginsToRegister = [];
+      if (typeof ScrollTrigger !== 'undefined') pluginsToRegister.push(ScrollTrigger);
+      if (typeof SplitText !== 'undefined') pluginsToRegister.push(SplitText);
+      if (typeof DrawSVGPlugin !== 'undefined') pluginsToRegister.push(DrawSVGPlugin);
+      if (typeof InertiaPlugin !== 'undefined') pluginsToRegister.push(InertiaPlugin);
+      if (pluginsToRegister.length && typeof gsap !== 'undefined') {
+        gsap.registerPlugin(...pluginsToRegister);
+      }
+
+      // Failsafe: if GSAP fails or takes > 4s, reveal page immediately
+      const failsafeTimer = setTimeout(() => {
+        if (!document.documentElement.hasAttribute('data-page-ready')) {
+          document.documentElement.setAttribute('data-page-ready', 'true');
+          const overlay = document.getElementById('wipe-overlay');
+          if (overlay) overlay.style.display = 'none';
+        }
+      }, 4000);
+
+      /* ------------------------------------------------------------------------
+         2. SPRITE SHEET CROPPING SYSTEM
+         ------------------------------------------------------------------------ */
+      const SHEETS = {
+        work1: {
+          w: 2688, h: 1520,
+          url: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261110_224238_b0899b4d-5876-4c63-98d3-8608d8dbe790.png&w=2400&q=85',
+          cells: [
+            [0, 0, 1336, 752],
+            [1352, 0, 1336, 752],
+            [0, 768, 1336, 752],
+            [1352, 768, 1336, 752]
+          ]
+        },
+        work2: {
+          w: 2688, h: 1520,
+          url: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261110_224238_aee93a53-873f-470f-afb3-6395c22ab639.png&w=2400&q=85',
+          cells: [
+            [0, 0, 1335, 749],
+            [1356, 0, 1332, 749],
+            [0, 770, 1335, 750],
+            [1356, 770, 1332, 750]
+          ]
+        },
+        team1: {
+          w: 1744, h: 2336,
+          url: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261110_224239_be9bd6b1-debb-4a95-aadf-1a36e4d2f557.png&w=1600&q=85',
+          cells: [
+            [0, 0, 864, 1156],
+            [881, 0, 863, 1156],
+            [0, 1175, 864, 1161],
+            [881, 1175, 863, 1161]
+          ]
+        },
+        team2: {
+          w: 1744, h: 2336,
+          url: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261110_224238_bfc657e7-cbc1-43fb-a726-e8be5dd42302.png&w=1600&q=85',
+          cells: [
+            [0, 0, 864, 1159],
+            [880, 0, 864, 1159],
+            [0, 1176, 864, 1160],
+            [880, 1176, 864, 1160]
+          ]
+        },
+        bts: {
+          w: 1744, h: 2336,
+          url: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261110_224238_bf8567fa-9d67-4f1e-b4e0-5662c0bf70e4.png&w=1600&q=85',
+          cells: [
+            [0, 0, 865, 1160],
+            [881, 0, 863, 1160],
+            [0, 1176, 865, 1160],
+            [881, 1176, 863, 1160]
+          ]
+        }
+      };
+
+      function initSpriteCrops() {
+        document.querySelectorAll('[data-crop]').forEach(container => {
+          const attr = container.getAttribute('data-crop');
+          const [sheetKey, cellIdxStr] = attr.split(':');
+          const cellIdx = parseInt(cellIdxStr, 10);
+          const sheet = SHEETS[sheetKey];
+          if (!sheet || !sheet.cells[cellIdx]) return;
+
+          const [origX, origY, origW, origH] = sheet.cells[cellIdx];
+          // 4px inset on all sides to eliminate gutter lines
+          const cellX = origX + 4;
+          const cellY = origY + 4;
+          const cellW = origW - 8;
+          const cellH = origH - 8;
+          const ar = cellW / cellH;
+
+          container.style.setProperty('--ar', ar);
+
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'cell';
+
+          const img = document.createElement('img');
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.src = sheet.url;
+          img.alt = 'LocalEats campus food visual';
+          img.style.width = (sheet.w / cellW * 100) + '%';
+          img.style.height = (sheet.h / cellH * 100) + '%';
+          img.style.left = -(cellX / cellW * 100) + '%';
+          img.style.top = -(cellY / cellH * 100) + '%';
+
+          cellDiv.appendChild(img);
+          container.appendChild(cellDiv);
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         3. REAL-TIME DATA MODEL FOR CANTEENS
+         ------------------------------------------------------------------------ */
+      const INITIAL_CANTEENS = [
+        {
+          id: 1,
+          name: 'MAIN FOOD COURT',
+          frame: 'tomato',
+          crop: 'work1:0',
+          wait: 24,
+          statusText: 'Packed',
+          lastUpdate: 'Just now',
+          chipText: 'Veg Thali \u20b970 \u2022 Paneer Roll \u20b965',
+          menu: [
+            { id: 101, name: 'Veg Thali', price: 70, prepMins: 5, veg: true, soldOut: false },
+            { id: 102, name: 'Paneer Roll', price: 65, prepMins: 8, veg: true, soldOut: false },
+            { id: 103, name: 'Masala Chole', price: 55, prepMins: 4, veg: true, soldOut: false },
+            { id: 104, name: 'Fresh Lime Soda', price: 30, prepMins: 2, veg: true, soldOut: false }
+          ]
+        },
+        {
+          id: 2,
+          name: 'NESCAF\u00c9 & MAGGI HUB',
+          frame: 'sage',
+          crop: 'work1:1',
+          wait: 3,
+          statusText: 'Chill',
+          lastUpdate: '1m ago',
+          chipText: 'Double Masala Maggi \u20b945 \u2022 Iced Mocha \u20b960',
+          menu: [
+            { id: 201, name: 'Double Masala Maggi', price: 45, prepMins: 4, veg: true, soldOut: false },
+            { id: 202, name: 'Iced Mocha', price: 60, prepMins: 2, veg: true, soldOut: false },
+            { id: 203, name: 'Bun Maska', price: 30, prepMins: 1, veg: true, soldOut: false },
+            { id: 204, name: 'Cheese Corn Sandwich', price: 55, prepMins: 5, veg: true, soldOut: false }
+          ]
+        },
+        {
+          id: 3,
+          name: 'BAKERY & PATISSERIE',
+          frame: 'butter',
+          crop: 'work1:2',
+          wait: 5,
+          statusText: 'Chill',
+          lastUpdate: '2m ago',
+          chipText: 'Butter Croissant \u20b955 \u2022 Paneer Puff \u20b935',
+          menu: [
+            { id: 301, name: 'Butter Croissant', price: 55, prepMins: 1, veg: true, soldOut: false },
+            { id: 302, name: 'Paneer Puff', price: 35, prepMins: 1, veg: true, soldOut: false },
+            { id: 303, name: 'Chocolate Brownie', price: 65, prepMins: 1, veg: true, soldOut: false },
+            { id: 304, name: 'Cold Coffee', price: 50, prepMins: 2, veg: true, soldOut: false }
+          ]
+        },
+        {
+          id: 4,
+          name: 'SOUTH EXPRESS CORNER',
+          frame: 'sky',
+          crop: 'work1:3',
+          wait: 11,
+          statusText: 'Moderate',
+          lastUpdate: '3m ago',
+          chipText: 'Masala Dosa \u20b950 \u2022 Idli Sambar \u20b935',
+          menu: [
+            { id: 401, name: 'Masala Dosa', price: 50, prepMins: 7, veg: true, soldOut: false },
+            { id: 402, name: 'Idli Sambar', price: 35, prepMins: 2, veg: true, soldOut: false },
+            { id: 403, name: 'Vada Pav', price: 25, prepMins: 2, veg: true, soldOut: false },
+            { id: 404, name: 'Filter Coffee', price: 25, prepMins: 2, veg: true, soldOut: false }
+          ]
+        },
+        {
+          id: 5,
+          name: 'NIGHT MESS & TANDOOR',
+          frame: 'pink',
+          crop: 'work2:0',
+          wait: 14,
+          statusText: 'Moderate',
+          lastUpdate: '4m ago',
+          chipText: 'Chilli Paneer Bowl \u20b985 \u2022 Garlic Naan Combo \u20b975',
+          menu: [
+            { id: 501, name: 'Chilli Paneer Bowl', price: 85, prepMins: 10, veg: true, soldOut: false },
+            { id: 502, name: 'Garlic Naan Combo', price: 75, prepMins: 9, veg: true, soldOut: false },
+            { id: 503, name: 'Veg Biryani', price: 70, prepMins: 5, veg: true, soldOut: false },
+            { id: 504, name: 'Spiced Chaas', price: 25, prepMins: 1, veg: true, soldOut: false }
+          ]
+        }
+      ];
+
+      // Load persisted state or defaults
+      let canteensData = [];
+      try {
+        const saved = localStorage.getItem('localeats_canteens');
+        canteensData = saved ? JSON.parse(saved) : INITIAL_CANTEENS;
+      } catch (e) {
+        canteensData = INITIAL_CANTEENS;
+      }
+
+      let scoutPts = 50;
+      try {
+        const savedPts = localStorage.getItem('localeats_scout_pts');
+        if (savedPts) scoutPts = parseInt(savedPts, 10);
+      } catch(e) {}
+
+      let currentSelectedBreak = 15;
+      let currentSelectedBudget = 80;
+      let activeDrawerCanteenId = 1;
+      let vendorModeOn = false;
+
+      function persistCanteenData() {
+        try {
+          localStorage.setItem('localeats_canteens', JSON.stringify(canteensData));
+          localStorage.setItem('localeats_scout_pts', scoutPts.toString());
+        } catch(e) {}
+      }
+
+      function getCrowdLevel(waitMins) {
+        if (waitMins <= 6) return { level: 'chill', label: 'CHILL' };
+        if (waitMins <= 18) return { level: 'moderate', label: 'MODERATE' };
+        return { level: 'packed', label: 'PACKED' };
+      }
+
+      function updateCardBadgesUI() {
+        canteensData.forEach(canteen => {
+          const { level, label } = getCrowdLevel(canteen.wait);
+          const badgeText = `\u2022 ${label} \u2022 ${canteen.wait} MIN WAIT \u2022 ${canteen.lastUpdate.toUpperCase()}`;
+
+          // Desktop badge
+          const badgeEl = document.querySelector(`[data-card-badge="${canteen.id}"]`);
+          if (badgeEl) {
+            badgeEl.className = `canteen-crowd-pill ${level}`;
+            badgeEl.textContent = badgeText;
+          }
+
+          // Desktop signature chip
+          const chipEl = document.querySelector(`[data-card-chip="${canteen.id}"]`);
+          if (chipEl) {
+            chipEl.textContent = canteen.chipText;
+          }
+
+          // Mobile badges
+          const mobCards = document.querySelectorAll(`.canteen-card-mobile[data-canteen-id="${canteen.id}"] .canteen-crowd-pill`);
+          mobCards.forEach(mBadge => {
+            mBadge.className = `canteen-crowd-pill ${level}`;
+            mBadge.textContent = `\u2022 ${label} \u2022 ${canteen.wait}M`;
+          });
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         4. QUICK-PICK RECOMMENDER ALGORITHM
+         ------------------------------------------------------------------------ */
+      function computeQuickPick(breakMins, maxBudget) {
+        let bestCandidate = null;
+
+        canteensData.forEach(canteen => {
+          canteen.menu.forEach(item => {
+            if (item.soldOut) return;
+            const totalTime = canteen.wait + item.prepMins;
+            if (totalTime <= breakMins && item.price <= maxBudget) {
+              if (!bestCandidate || totalTime < bestCandidate.totalTime) {
+                bestCandidate = {
+                  canteenName: canteen.name,
+                  canteenWait: canteen.wait,
+                  itemName: item.name,
+                  price: item.price,
+                  prepMins: item.prepMins,
+                  totalTime: totalTime
+                };
+              }
+            }
+          });
+        });
+
+        const resultBox = document.getElementById('qp-result-box');
+        if (!resultBox) return;
+
+        if (bestCandidate) {
+          resultBox.style.display = 'inline-flex';
+          resultBox.innerHTML = `<span>Fastest match: <strong>${bestCandidate.canteenName}</strong> (${bestCandidate.canteenWait}m wait) &bull; ${bestCandidate.itemName} &#8377;${bestCandidate.price} (${bestCandidate.prepMins}m prep = ${bestCandidate.totalTime}m total)</span>`;
+        } else {
+          resultBox.style.display = 'inline-flex';
+          resultBox.innerHTML = `<span>Rush Alert: Lines are long! Quickest coffee is at <strong>Nescaf&eacute; Hub</strong> (3m wait).</span>`;
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         5. MODAL DRAWER & STUDENT 1-TAP CHECK-IN
+         ------------------------------------------------------------------------ */
+      const drawerModal = document.getElementById('canteen-drawer');
+      const drawerTitle = document.getElementById('drawer-canteen-title');
+      const drawerCrowdBadge = document.getElementById('drawer-crowd-badge');
+      const scoutPtsNum = document.getElementById('scout-pts-num');
+      const drawerMenuList = document.getElementById('drawer-menu-list');
+      const menuBreakStatus = document.getElementById('menu-break-status');
+
+      function renderDrawer(canteenId) {
+        const canteen = canteensData.find(c => c.id === canteenId);
+        if (!canteen) return;
+        activeDrawerCanteenId = canteenId;
+
+        drawerTitle.textContent = canteen.name;
+        const { level, label } = getCrowdLevel(canteen.wait);
+        drawerCrowdBadge.className = `canteen-crowd-pill ${level}`;
+        drawerCrowdBadge.textContent = `\u2022 ${label} \u2022 ${canteen.wait} MIN WAIT`;
+
+        if (scoutPtsNum) scoutPtsNum.textContent = scoutPts;
+        if (menuBreakStatus) menuBreakStatus.textContent = `Your break window: ${currentSelectedBreak} mins`;
+
+        // Switch active tab
+        document.querySelectorAll('.drawer-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.getAttribute('data-tab-canteen'), 10) === canteenId);
+        });
+
+        // Populate menu items
+        drawerMenuList.innerHTML = '';
+        canteen.menu.forEach(item => {
+          const totalTime = canteen.wait + item.prepMins;
+          const fits = totalTime <= currentSelectedBreak;
+
+          const row = document.createElement('div');
+          row.className = `menu-item-row ${item.soldOut ? 'sold-out' : ''}`;
+          row.innerHTML = `
+            <div class="item-left">
+              <span class="veg-dot" title="${item.veg ? 'Vegetarian' : 'Non-Veg'}"></span>
+              <div>
+                <div class="item-name">${item.name}</div>
+                <div class="item-meta">${item.prepMins}m prep &bull; ${totalTime}m total from now</div>
+              </div>
+            </div>
+            <div class="item-right">
+              ${vendorModeOn ? `<button type="button" class="btn-sold-toggle" data-toggle-sold="${item.id}">${item.soldOut ? 'Mark In Stock' : 'Mark Sold Out'}</button>` : ''}
+              <span class="item-price">&#8377;${item.price}</span>
+              <span class="fits-badge ${fits ? 'fit' : 'tight'}">${fits ? 'FITS BREAK' : 'TIGHT'}</span>
+            </div>
+          `;
+          drawerMenuList.appendChild(row);
+        });
+
+        // Re-attach sold out listeners
+        if (vendorModeOn) {
+          drawerMenuList.querySelectorAll('[data-toggle-sold]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const itemId = parseInt(btn.getAttribute('data-toggle-sold'), 10);
+              const targetItem = canteen.menu.find(it => it.id === itemId);
+              if (targetItem) {
+                targetItem.soldOut = !targetItem.soldOut;
+                persistCanteenData();
+                renderDrawer(activeDrawerCanteenId);
+                computeQuickPick(currentSelectedBreak, currentSelectedBudget);
+              }
+            });
+          });
+        }
+      }
+
+      function openDrawer(canteenId) {
+        renderDrawer(canteenId || 1);
+        drawerModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDrawer() {
+        drawerModal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      /* Recency-weighted Student Crowd Check-In */
+      function handleStudentReport(reportedWait) {
+        const canteen = canteensData.find(c => c.id === activeDrawerCanteenId);
+        if (!canteen) return;
+
+        // Formula: newWait = Math.round(currentWait * 0.45 + reportedWait * 0.55)
+        const newWait = Math.round(canteen.wait * 0.45 + reportedWait * 0.55);
+        canteen.wait = Math.max(1, newWait);
+        canteen.lastUpdate = 'Just now';
+
+        // Award +10 scout points
+        scoutPts += 10;
+        persistCanteenData();
+
+        // Update UI
+        updateCardBadgesUI();
+        renderDrawer(activeDrawerCanteenId);
+        computeQuickPick(currentSelectedBreak, currentSelectedBudget);
+
+        // Flash badge feedback
+        if (scoutPtsNum) {
+          gsap.fromTo(scoutPtsNum, { scale: 1.5, color: '#ef4a23' }, { scale: 1, color: '#141110', duration: 0.5 });
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         6. LENIS SMOOTH SCROLL & ANCHORS
+         ------------------------------------------------------------------------ */
+      let lenis = null;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!prefersReducedMotion && typeof Lenis !== 'undefined') {
+        lenis = new Lenis({
+          lerp: 0.165,
+          wheelMultiplier: 1.25,
+          smoothWheel: true
+        });
+
+        gsap.ticker.add((time) => {
+          lenis.raf(time * 1000);
+        });
+        lenis.on('scroll', () => {
+          if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.update();
+        });
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      // Smooth anchor link click handling
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          const targetEl = document.querySelector(targetId);
+          if (targetEl) {
+            e.preventDefault();
+            if (lenis) {
+              lenis.scrollTo(targetEl, { duration: 0.8 });
+            } else {
+              targetEl.scrollIntoView({ behavior: 'smooth' });
+            }
+          }
+        });
+      });
+
+      /* ------------------------------------------------------------------------
+         7. DRAW-LINE ORGANIC SVG UNDERLINES
+         ------------------------------------------------------------------------ */
+      const UNDERLINE_PATHS = [
+        'M5 25 Q 75 10, 155 23 T 305 18',
+        'M8 20 C 60 32, 120 12, 180 26 C 230 36, 275 18, 302 22',
+        'M6 18 C 80 30, 150 14, 210 28 C 255 35, 280 20, 304 25',
+        'M10 27 Q 90 12, 160 22 Q 240 32, 300 17',
+        'M8 22 C 70 14, 140 30, 200 16 C 245 8, 285 24, 305 19',
+        'M6 24 Q 85 34, 165 20 Q 245 8, 304 23'
+      ];
+
+      function initDrawLines() {
+        let pathIdx = 0;
+        document.querySelectorAll('[data-draw-line]').forEach(el => {
+          const slot = el.querySelector('.underline-slot, .link-underline');
+          if (!slot) return;
+
+          const chosenD = UNDERLINE_PATHS[pathIdx % UNDERLINE_PATHS.length];
+          pathIdx++;
+
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 310 40');
+          svg.setAttribute('preserveAspectRatio', 'none');
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', chosenD);
+          svg.appendChild(path);
+          slot.appendChild(svg);
+
+          if (el.classList.contains('hero-browse-link')) {
+            // Hero link has always-on underline
+            if (typeof DrawSVGPlugin !== 'undefined') {
+              gsap.fromTo(path, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.8, delay: 0.6, ease: 'power2.inOut' });
+            } else {
+              const len = path.getTotalLength ? path.getTotalLength() : 320;
+              path.style.strokeDasharray = len;
+              path.style.strokeDashoffset = len;
+              gsap.to(path, { strokeDashoffset: 0, duration: 0.8, delay: 0.6, ease: 'power2.inOut' });
+            }
+          } else {
+            // Hover-triggered for navigation links
+            if (typeof DrawSVGPlugin !== 'undefined') {
+              gsap.set(path, { drawSVG: '0% 0%' });
+              el.addEventListener('mouseenter', () => {
+                gsap.to(path, { drawSVG: '0% 100%', duration: 0.5, ease: 'power2.inOut' });
+              });
+              el.addEventListener('mouseleave', () => {
+                gsap.to(path, { drawSVG: '100% 100%', duration: 0.5, ease: 'power2.inOut' });
+              });
+            } else {
+              const len = path.getTotalLength ? path.getTotalLength() : 320;
+              path.style.strokeDasharray = len;
+              path.style.strokeDashoffset = len;
+              el.addEventListener('mouseenter', () => {
+                gsap.to(path, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' });
+              });
+              el.addEventListener('mouseleave', () => {
+                gsap.to(path, { strokeDashoffset: -len, duration: 0.5, ease: 'power2.inOut' });
+              });
+            }
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         8. VARIABLE FONT-WEIGHT HOVER (POINTER RADIUS 400PX)
+         ------------------------------------------------------------------------ */
+      function initFontWeightHover() {
+        if (prefersReducedMotion) return;
+        if (window.matchMedia('(pointer: coarse)').matches) return;
+
+        const targets = document.querySelectorAll('[data-font-weight-hover]');
+        if (!targets.length) return;
+
+        window.addEventListener('pointermove', (e) => {
+          const mouseX = e.clientX;
+          const mouseY = e.clientY;
+          const radius = 400;
+
+          targets.forEach(container => {
+            const chars = container.querySelectorAll('.char');
+            chars.forEach(char => {
+              const rect = char.getBoundingClientRect();
+              const charX = rect.left + rect.width / 2;
+              const charY = rect.top + rect.height / 2;
+              const dist = Math.hypot(mouseX - charX, mouseY - charY);
+
+              const isPlayfair = char.closest('.alt-word') !== null;
+
+              if (dist < radius) {
+                const norm = 1 - (dist / radius); // 1 at center, 0 at boundary
+                if (isPlayfair) {
+                  // Playfair: 300 -> 800
+                  const wght = Math.round(300 + norm * 500);
+                  char.style.fontVariationSettings = `"wght" ${wght}, "wdth" 87.5, "opsz" 120`;
+                } else {
+                  // Archivo: 700 -> 200
+                  const wght = Math.round(700 - norm * 500);
+                  char.style.fontVariationSettings = `"wght" ${wght}, "wdth" 72`;
+                }
+              } else {
+                if (isPlayfair) {
+                  char.style.fontVariationSettings = `"wght" 300, "wdth" 87.5, "opsz" 120`;
+                } else {
+                  char.style.fontVariationSettings = `"wght" 700, "wdth" 72`;
+                }
+              }
+            });
+          });
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         9. TEXT REVEALS & SPLIT TEXT FALLBACK
+         ------------------------------------------------------------------------ */
+      function splitCharsManual(element) {
+        const lines = element.querySelectorAll('.line');
+        const allChars = [];
+
+        lines.forEach(line => {
+          const nodes = Array.from(line.childNodes);
+          line.innerHTML = '';
+          nodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+              const text = node.textContent;
+              for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (ch === ' ') {
+                  line.appendChild(document.createTextNode(' '));
+                } else {
+                  const span = document.createElement('span');
+                  span.className = 'char';
+                  span.textContent = ch;
+                  line.appendChild(span);
+                  allChars.push(span);
+                }
+              }
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+              const spanWrapper = document.createElement('span');
+              spanWrapper.className = node.className;
+              const text = node.textContent;
+              for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (ch === ' ') {
+                  spanWrapper.appendChild(document.createTextNode(' '));
+                } else {
+                  const span = document.createElement('span');
+                  span.className = 'char';
+                  span.textContent = ch;
+                  spanWrapper.appendChild(span);
+                  allChars.push(span);
+                }
+              }
+              line.appendChild(spanWrapper);
+            }
+          });
+        });
+
+        return allChars;
+      }
+
+      /* ------------------------------------------------------------------------
+         10. LOAD TIMELINE & FAILSAFE
+         ------------------------------------------------------------------------ */
+      function runLoadTimeline() {
+        const overlay = document.getElementById('wipe-overlay');
+        const wipePath = document.getElementById('wipe-path');
+
+        // Split hero chars
+        const heroHeadline = document.querySelector('.hero-headline');
+        let heroChars = [];
+        if (heroHeadline) {
+          heroChars = splitCharsManual(heroHeadline);
+        }
+
+        // Split other section headlines
+        document.querySelectorAll('[data-text-reveal="chars"]').forEach(h => {
+          if (h !== heroHeadline) splitCharsManual(h);
+        });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            document.documentElement.setAttribute('data-transition-ready', 'true');
+            if (overlay) overlay.style.display = 'none';
+          }
+        });
+
+        document.documentElement.setAttribute('data-page-ready', 'true');
+
+        if (prefersReducedMotion) {
+          if (overlay) overlay.style.display = 'none';
+          return;
+        }
+
+        // Wipe scribble initial
+        if (typeof DrawSVGPlugin !== 'undefined') {
+          gsap.set(wipePath, { drawSVG: '0% 100%', strokeWidth: 300 });
+        } else {
+          gsap.set(wipePath, { strokeWidth: 300 });
+        }
+
+        // Reveal Hero quickly
+        tl.to(wipePath, {
+          strokeWidth: 40,
+          duration: 0.6,
+          ease: 'power2.inOut'
+        }, 0.15);
+
+        if (typeof DrawSVGPlugin !== 'undefined') {
+          tl.to(wipePath, {
+            drawSVG: '100% 100%',
+            duration: 0.6,
+            ease: 'power2.inOut'
+          }, 0.15);
+        } else {
+          tl.to(overlay, { opacity: 0, duration: 0.4 }, 0.2);
+        }
+
+        if (heroChars.length) {
+          tl.fromTo(heroChars, {
+            yPercent: 135
+          }, {
+            yPercent: 0,
+            duration: 0.75,
+            ease: 'expo.out',
+            stagger: 0.012
+          }, 0.2);
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         11. HERO CURSOR CARD (CYCLE EVERY 300PX)
+         ------------------------------------------------------------------------ */
+      function initHeroCursorCard() {
+        const card = document.getElementById('hero-cursor-card');
+        const heroSection = document.getElementById('top');
+        if (!card || !heroSection || prefersReducedMotion) return;
+
+        const layers = card.querySelectorAll('.crop-layer');
+        if (!layers.length) return;
+
+        let lastX = 0;
+        let lastY = 0;
+        let accumulatedDist = 0;
+        let currentIdx = 0;
+        const threshold = 300;
+
+        const setCardX = gsap.quickTo(card, 'left', { duration: 0.35, ease: 'power2.out' });
+        const setCardY = gsap.quickTo(card, 'top', { duration: 0.35, ease: 'power2.out' });
+
+        heroSection.addEventListener('pointerenter', (e) => {
+          if (window.innerWidth <= 600) return;
+          card.classList.add('visible');
+          lastX = e.clientX;
+          lastY = e.clientY;
+          setCardX(e.clientX);
+          setCardY(e.clientY);
+        });
+
+        heroSection.addEventListener('pointerleave', () => {
+          if (window.innerWidth <= 600) return;
+          card.classList.remove('visible');
+        });
+
+        heroSection.addEventListener('pointermove', (e) => {
+          if (window.innerWidth <= 600) return;
+          setCardX(e.clientX);
+          setCardY(e.clientY);
+
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          const dist = Math.hypot(dx, dy);
+          accumulatedDist += dist;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          if (accumulatedDist >= threshold) {
+            accumulatedDist = 0;
+            layers[currentIdx].classList.remove('active');
+            currentIdx = (currentIdx + 1) % layers.length;
+            layers[currentIdx].classList.add('active');
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         12. CURSOR MARQUEE PILL
+         ------------------------------------------------------------------------ */
+      function initCursorMarquee() {
+        const cursorPill = document.getElementById('cursor-marquee');
+        if (!cursorPill || prefersReducedMotion) return;
+
+        const setPillX = gsap.quickTo(cursorPill, 'left', { duration: 0.25, ease: 'power2.out' });
+        const setPillY = gsap.quickTo(cursorPill, 'top', { duration: 0.25, ease: 'power2.out' });
+
+        window.addEventListener('pointermove', (e) => {
+          setPillX(e.clientX);
+          setPillY(e.clientY);
+        });
+
+        document.querySelectorAll('[data-cursor-marquee-text]').forEach(el => {
+          el.addEventListener('pointerenter', () => {
+            document.documentElement.setAttribute('data-cursor-marquee-status', 'active');
+          });
+          el.addEventListener('pointerleave', () => {
+            document.documentElement.removeAttribute('data-cursor-marquee-status');
+          });
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         13. CAMPUS FOOD TICKER MARQUEE (CONTINUOUS + FLIP DIRECTION ON SCROLL)
+         ------------------------------------------------------------------------ */
+      function initTickerMarquee() {
+        const track = document.getElementById('ticker-track');
+        if (!track || prefersReducedMotion) return;
+
+        let posX = 0;
+        let direction = -1; // -1 = left, 1 = right
+        const speed = 1.2;
+
+        let lastScrollY = window.scrollY;
+
+        window.addEventListener('scroll', () => {
+          const currentY = window.scrollY;
+          if (currentY > lastScrollY) {
+            direction = -1;
+          } else if (currentY < lastScrollY) {
+            direction = 1;
+          }
+          lastScrollY = currentY;
+        }, { passive: true });
+
+        function animateTicker() {
+          posX += direction * speed;
+          // Half track width loop
+          const halfWidth = track.scrollWidth / 2;
+          if (posX <= -halfWidth) posX += halfWidth;
+          if (posX >= 0) posX -= halfWidth;
+
+          track.style.transform = `translateX(${posX}px)`;
+          requestAnimationFrame(animateTicker);
+        }
+
+        requestAnimationFrame(animateTicker);
+      }
+
+      /* ------------------------------------------------------------------------
+         14. PINNED 3D STACK (#canteens, >= 992px)
+         ------------------------------------------------------------------------ */
+      function initPinned3DStack() {
+        const canteensSection = document.getElementById('canteens');
+        const cards = document.querySelectorAll('.canteen-card');
+        const stackRoot = document.getElementById('stack-root');
+        const badgeSvg = document.getElementById('corner-badge');
+
+        if (!canteensSection || !cards.length || prefersReducedMotion) return;
+        if (window.innerWidth < 992) return;
+
+        const N = cards.length; // 5 cards
+        const depth = 120;
+        const offset = 40;
+        const tiltX = 6;
+        const tiltY = 10;
+        const badgeSpin = 180;
+
+        // Position initial stacked cards
+        cards.forEach((card, idx) => {
+          gsap.set(card, {
+            z: -idx * depth,
+            y: -idx * offset,
+            transformOrigin: '50% 50%',
+            opacity: 1
+          });
+        });
+
+        // 3D Mouse tilt on stack root
+        const setTiltX = gsap.quickTo(stackRoot, 'rotationX', { duration: 0.6, ease: 'power3' });
+        const setTiltY = gsap.quickTo(stackRoot, 'rotationY', { duration: 0.6, ease: 'power3' });
+
+        canteensSection.addEventListener('pointermove', (e) => {
+          const rect = canteensSection.getBoundingClientRect();
+          const normX = (e.clientX - rect.left) / rect.width - 0.5;
+          const normY = (e.clientY - rect.top) / rect.height - 0.5;
+          setTiltX(-normY * tiltX * 2);
+          setTiltY(normX * tiltY * 2);
+        });
+
+        canteensSection.addEventListener('pointerleave', () => {
+          setTiltX(0);
+          setTiltY(0);
+        });
+
+        // Pin timeline
+        const scrubTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: canteensSection,
+            pin: '.canteens-sticky-stage',
+            start: 'top top',
+            end: () => `+=${window.innerHeight * 1.2 * 4}`,
+            scrub: 0.3,
+            invalidateOnRefresh: true
+          }
+        });
+
+        // Peel top card down and advance rear cards
+        for (let step = 0; step < N - 1; step++) {
+          const topCard = cards[step];
+
+          // Peel topCard down
+          scrubTl.to(topCard, {
+            y: `+=${window.innerHeight * 0.9}`,
+            opacity: 0,
+            rotationX: -15,
+            ease: 'power2.in',
+            duration: 1
+          }, step);
+
+          // Advance remaining cards forward
+          for (let r = step + 1; r < N; r++) {
+            const currentC = r - step;
+            const targetC = currentC - 1;
+            scrubTl.to(cards[r], {
+              z: -targetC * depth,
+              y: -targetC * offset,
+              duration: 1,
+              ease: 'power1.out'
+            }, step);
+          }
+
+          // Spin corner badge
+          if (badgeSvg) {
+            scrubTl.to(badgeSvg, {
+              rotation: (step + 1) * (badgeSpin / (N - 1)),
+              duration: 1,
+              ease: 'none'
+            }, step);
+          }
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         15. PARALLAX & INERTIA FLICK (#cravings)
+         ------------------------------------------------------------------------ */
+      function initCravingsParallax() {
+        const cravingsSection = document.getElementById('cravings');
+        if (!cravingsSection || prefersReducedMotion) return;
+
+        const cards = document.querySelectorAll('.craving-parallax-card');
+        const k = window.innerWidth > 991 ? 1 : (window.innerWidth > 600 ? 0.5 : 0.3);
+        const distance = 320 * k;
+
+        cards.forEach(card => {
+          const speed = parseFloat(card.getAttribute('data-speed')) || 1;
+
+          gsap.fromTo(card, {
+            y: distance * speed
+          }, {
+            y: -distance * speed,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: cravingsSection,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          });
+
+          // InertiaPlugin flick physics or spring hover
+          let lastMoveTime = 0;
+          let lastX = 0;
+          let lastY = 0;
+          let vx = 0;
+          let vy = 0;
+
+          card.addEventListener('pointerdown', (e) => {
+            lastMoveTime = Date.now();
+            lastX = e.clientX;
+            lastY = e.clientY;
+          });
+
+          card.addEventListener('pointermove', (e) => {
+            const now = Date.now();
+            const dt = (now - lastMoveTime) / 1000;
+            if (dt > 0.02) {
+              vx = (e.clientX - lastX) / dt;
+              vy = (e.clientY - lastY) / dt;
+              lastX = e.clientX;
+              lastY = e.clientY;
+              lastMoveTime = now;
+            }
+          });
+
+          card.addEventListener('pointerup', () => {
+            const clampedVx = Math.max(-1080, Math.min(1080, vx * 0.4));
+            const clampedVy = Math.max(-1080, Math.min(1080, vy * 0.4));
+            const clampedRot = Math.max(-60, Math.min(60, vx * 0.05));
+
+            if (typeof InertiaPlugin !== 'undefined') {
+              gsap.to(card, {
+                inertia: {
+                  x: { velocity: clampedVx, end: 0, resistance: 200 },
+                  y: { velocity: clampedVy, end: 0, resistance: 200 },
+                  rotation: { velocity: clampedRot, end: 0, resistance: 200 }
+                }
+              });
+            } else {
+              gsap.to(card, {
+                x: 0,
+                y: 0,
+                rotation: 0,
+                duration: 0.8,
+                ease: 'elastic.out(1, 0.4)'
+              });
+            }
+          });
+
+          // Momentum hover on stamp sticker
+          const stamp = document.getElementById('momentum-stamp');
+          if (stamp) {
+            stamp.addEventListener('mouseenter', () => {
+              gsap.to(stamp, { rotation: -4, scale: 1.1, duration: 0.35, ease: 'back.out(2)' });
+            });
+            stamp.addEventListener('mouseleave', () => {
+              gsap.to(stamp, { rotation: -10, scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' });
+            });
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         16. DARK THEME SWITCH & SCROLL REVEALS
+         ------------------------------------------------------------------------ */
+      function initThemeSwitchAndReveals() {
+        const cravingsSection = document.getElementById('cravings');
+        if (cravingsSection && typeof ScrollTrigger !== 'undefined') {
+          ScrollTrigger.create({
+            trigger: cravingsSection,
+            start: 'top 55%',
+            end: 'bottom 45%',
+            onEnter: () => document.documentElement.setAttribute('data-theme', 'dark'),
+            onLeave: () => document.documentElement.removeAttribute('data-theme'),
+            onEnterBack: () => document.documentElement.setAttribute('data-theme', 'dark'),
+            onLeaveBack: () => document.documentElement.removeAttribute('data-theme')
+          });
+        }
+
+        // Scroll reveals for groups
+        document.querySelectorAll('[data-scroll-reveal-group]').forEach(grp => {
+          const items = grp.children;
+          if (typeof ScrollTrigger !== 'undefined') {
+            gsap.fromTo(items, {
+              yPercent: 40,
+              opacity: 0
+            }, {
+              yPercent: 0,
+              opacity: 1,
+              duration: 1,
+              ease: 'expo.out',
+              stagger: 0.12,
+              scrollTrigger: {
+                trigger: grp,
+                start: 'top 85%',
+                once: true
+              }
+            });
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         17. INTERACTIVE EVENT LISTENERS & FILTER WIDGETS
+         ------------------------------------------------------------------------ */
+      function initInteractiveControls() {
+        // Hero Quick Pick Chips
+        document.querySelectorAll('[data-qp-break]').forEach(chip => {
+          chip.addEventListener('click', () => {
+            document.querySelectorAll('[data-qp-break]').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentSelectedBreak = parseInt(chip.getAttribute('data-qp-break'), 10);
+            computeQuickPick(currentSelectedBreak, currentSelectedBudget);
+            if (activeDrawerCanteenId) renderDrawer(activeDrawerCanteenId);
+          });
+        });
+
+        document.querySelectorAll('[data-qp-budget]').forEach(chip => {
+          chip.addEventListener('click', () => {
+            document.querySelectorAll('[data-qp-budget]').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentSelectedBudget = parseInt(chip.getAttribute('data-qp-budget'), 10);
+            computeQuickPick(currentSelectedBreak, currentSelectedBudget);
+          });
+        });
+
+        const qpFindBtn = document.getElementById('qp-find-btn');
+        if (qpFindBtn) {
+          qpFindBtn.addEventListener('click', () => {
+            computeQuickPick(currentSelectedBreak, currentSelectedBudget);
+            const canteensSection = document.getElementById('canteens');
+            if (canteensSection) {
+              if (lenis) {
+                lenis.scrollTo(canteensSection, { duration: 0.8 });
+              } else {
+                canteensSection.scrollIntoView({ behavior: 'smooth' });
+              }
+            }
+          });
+        }
+
+        // Canteen filters
+        document.querySelectorAll('.canteen-filter-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            document.querySelectorAll('.canteen-filter-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+
+            const filter = pill.getAttribute('data-filter');
+            cardsFilter(filter);
+          });
+        });
+
+        function cardsFilter(filter) {
+          const cards = document.querySelectorAll('.canteen-card, .canteen-card-mobile');
+          cards.forEach(card => {
+            const cid = parseInt(card.getAttribute('data-canteen-id'), 10);
+            const canteen = canteensData.find(c => c.id === cid);
+            if (!canteen) return;
+
+            let matches = true;
+            if (filter === 'chill') {
+              matches = canteen.wait <= 5;
+            } else if (filter === 'budget') {
+              matches = canteen.menu.some(item => item.price <= 60);
+            }
+
+            if (matches) {
+              card.style.filter = 'none';
+              card.style.opacity = '1';
+            } else {
+              card.style.filter = 'grayscale(0.85) contrast(0.8)';
+              card.style.opacity = '0.35';
+            }
+          });
+        }
+
+        // Open modal drawer on card click
+        document.querySelectorAll('.canteen-card, .canteen-card-mobile').forEach(card => {
+          card.addEventListener('click', () => {
+            const cid = parseInt(card.getAttribute('data-canteen-id'), 10);
+            openDrawer(cid);
+          });
+        });
+
+        // Open drawer on nav button click
+        const navBtn = document.getElementById('open-drawer-btn');
+        if (navBtn) {
+          navBtn.addEventListener('click', () => {
+            openDrawer(activeDrawerCanteenId);
+          });
+        }
+
+        // Close drawer
+        const closeBtn = document.getElementById('drawer-close-btn');
+        if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+
+        drawerModal.addEventListener('click', (e) => {
+          if (e.target === drawerModal) closeDrawer();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && drawerModal.classList.contains('active')) {
+            closeDrawer();
+          }
+        });
+
+        // Drawer Tabs
+        document.querySelectorAll('.drawer-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cid = parseInt(btn.getAttribute('data-tab-canteen'), 10);
+            renderDrawer(cid);
+          });
+        });
+
+        // 1-Tap Check-in Buttons
+        document.querySelectorAll('[data-report-wait]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const wait = parseInt(btn.getAttribute('data-report-wait'), 10);
+            handleStudentReport(wait);
+          });
+        });
+
+        // Vendor Switch Mode
+        const vendorSwitch = document.getElementById('vendor-switch');
+        const vendorActions = document.getElementById('vendor-actions');
+        if (vendorSwitch) {
+          vendorSwitch.addEventListener('click', () => {
+            vendorModeOn = !vendorModeOn;
+            vendorSwitch.classList.toggle('on', vendorModeOn);
+            vendorSwitch.setAttribute('aria-checked', vendorModeOn.toString());
+            if (vendorActions) vendorActions.classList.toggle('active', vendorModeOn);
+            renderDrawer(activeDrawerCanteenId);
+          });
+        }
+
+        // Vendor Rush Hour (+15m) Button
+        const rushBtn = document.getElementById('vendor-rush-btn');
+        if (rushBtn) {
+          rushBtn.addEventListener('click', () => {
+            const canteen = canteensData.find(c => c.id === activeDrawerCanteenId);
+            if (canteen) {
+              canteen.wait += 15;
+              canteen.lastUpdate = 'Rush hour reported';
+              persistCanteenData();
+              updateCardBadgesUI();
+              renderDrawer(activeDrawerCanteenId);
+              computeQuickPick(currentSelectedBreak, currentSelectedBudget);
+            }
+          });
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         18. BOOTSTRAP APPLICATION
+         ------------------------------------------------------------------------ */
+      function initApp() {
+        initSpriteCrops();
+        updateCardBadgesUI();
+        computeQuickPick(currentSelectedBreak, currentSelectedBudget);
+        initDrawLines();
+        initInteractiveControls();
+        initCursorMarquee();
+        initHeroCursorCard();
+        initTickerMarquee();
+        initPinned3DStack();
+        initCravingsParallax();
+        initThemeSwitchAndReveals();
+        initFontWeightHover();
+
+        // Wait for fonts or timeout (fast fallback 600ms)
+        if (document.fonts && document.fonts.ready) {
+          Promise.race([
+            document.fonts.ready,
+            new Promise(res => setTimeout(res, 600))
+          ]).then(() => {
+            clearTimeout(failsafeTimer);
+            runLoadTimeline();
+          });
+        } else {
+          clearTimeout(failsafeTimer);
+          runLoadTimeline();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
